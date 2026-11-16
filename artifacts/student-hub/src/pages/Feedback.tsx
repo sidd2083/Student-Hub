@@ -1,3 +1,4 @@
+import { toast } from "@/hooks/use-toast";
 import { useState, useEffect } from "react";
 import { Helmet } from "react-helmet-async";
 import {
@@ -43,18 +44,25 @@ function FeedbackContent() {
   const [done, setDone]   = useState(false);
   const [history, setHistory] = useState<FeedbackDoc[]>([]);
 
-  // Live-listen to this user's feedback
+  // Live-listen to this user's feedback (sorted client-side to avoid composite index requirement)
   useEffect(() => {
     if (!user?.uid) return;
     const q = query(
       collection(db, "feedback"),
       where("uid", "==", user.uid),
-      orderBy("createdAt", "desc"),
       limit(50),
     );
-    const unsub = onSnapshot(q, snap => {
-      setHistory(snap.docs.map(d => ({ id: d.id, ...d.data() } as FeedbackDoc)));
-    });
+    const unsub = onSnapshot(
+      q,
+      snap => {
+        const items = snap.docs.map(d => ({ id: d.id, ...d.data() } as FeedbackDoc));
+        items.sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
+        setHistory(items);
+      },
+      err => {
+        console.error("[Feedback] Listen error:", err);
+      }
+    );
     return unsub;
   }, [user?.uid]);
 
@@ -73,9 +81,18 @@ function FeedbackContent() {
       });
       setDone(true);
       setText("");
+      toast({
+        title: "Feedback sent!",
+        description: "Thank you! Your feedback helps us shape Student Hub.",
+      });
       setTimeout(() => setDone(false), 3000);
-    } catch (e) {
-      console.error(e);
+    } catch (e: any) {
+      console.error("[Feedback] Submit error:", e);
+      toast({
+        title: "Could not send feedback",
+        description: e?.message || "Please check your connection and try again.",
+        variant: "destructive",
+      });
     } finally {
       setLoading(false);
     }

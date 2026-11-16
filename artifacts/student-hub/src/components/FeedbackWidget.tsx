@@ -1,3 +1,4 @@
+import { toast } from "@/hooks/use-toast";
 import { useState } from "react";
 import { Link } from "wouter";
 import { MessageSquarePlus, Send, CheckCircle2, ChevronRight } from "lucide-react";
@@ -38,9 +39,18 @@ export function FeedbackWidget() {
       });
       setDone(true);
       setText("");
+      toast({
+        title: "Feedback sent!",
+        description: "Thank you for sharing your thoughts.",
+      });
       setTimeout(() => { setDone(false); setOpen(false); }, 2500);
-    } catch (e) {
-      console.error(e);
+    } catch (e: any) {
+      console.error("[FeedbackWidget] Submit error:", e);
+      toast({
+        title: "Could not send feedback",
+        description: e?.message || "Please check your connection and try again.",
+        variant: "destructive",
+      });
     } finally {
       setLoading(false);
     }

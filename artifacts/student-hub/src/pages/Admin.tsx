@@ -1,3 +1,4 @@
+import { toast } from "@/hooks/use-toast";
 import { useState, useEffect, useRef, useCallback } from "react";
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@/context/AuthContext";
@@ -2757,6 +2758,7 @@ const FB_STATUS_STYLE: Record<string, string> = {
 function ManageFeedback() {
   const [items, setItems] = useState<FeedbackItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [filter, setFilter] = useState<"all" | "new" | "replied">("all");
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [replyText, setReplyText] = useState<Record<string, string>>({});
@@ -2764,9 +2766,17 @@ function ManageFeedback() {
 
   const load = useCallback(() => {
     setLoading(true);
-    getDocs(query(collection(db, "feedback"), orderBy("createdAt", "desc")))
-      .then(snap => setItems(snap.docs.map(d => ({ id: d.id, ...d.data() } as FeedbackItem))))
-      .catch(console.error)
+    setError(null);
+    getDocs(collection(db, "feedback"))
+      .then(snap => {
+        const data = snap.docs.map(d => ({ id: d.id, ...d.data() } as FeedbackItem));
+        data.sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
+        setItems(data);
+      })
+      .catch((err: any) => {
+        console.error("[ManageFeedback] Load error:", err);
+        setError(err?.message || "Failed to load feedback. Ensure firestore.rules is deployed and your account has admin role.");
+      })
       .finally(() => setLoading(false));
   }, []);
 
@@ -2798,8 +2808,26 @@ function ManageFeedback() {
           : i,
       ));
       setReplyText(prev => ({ ...prev, [item.id]: "" }));
-    } catch (e) { console.error(e); }
-    finally { setSaving(null); }
+      toast({ title: "Reply sent successfully!" });
+    } catch (e: any) {
+      console.error(e);
+      toast({ title: "Could not send reply", description: e?.message, variant: "destructive" });
+    } finally {
+      setSaving(null);
+    }
+  };
+
+  const deleteFeedback = async (id: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (!window.confirm("Are you sure you want to delete this feedback item?")) return;
+    try {
+      await deleteDoc(doc(db, "feedback", id));
+      setItems(prev => prev.filter(i => i.id !== id));
+      toast({ title: "Feedback deleted" });
+    } catch (e: any) {
+      console.error(e);
+      toast({ title: "Could not delete", description: e?.message, variant: "destructive" });
+    }
   };
 
   const filtered = items.filter(i =>
@@ -2835,6 +2863,13 @@ function ManageFeedback() {
         ))}
       </div>
 
+      {error && (
+        <div className="mb-4 p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm">
+          <p className="font-semibold">Error loading feedback:</p>
+          <p className="mt-1 text-xs">{error}</p>
+        </div>
+      )}
+
       {loading ? (
         <div className="text-center py-12 text-gray-400 text-sm">Loading…</div>
       ) : filtered.length === 0 ? (
@@ -2864,7 +2899,17 @@ function ManageFeedback() {
                       <p className="text-xs text-indigo-600 mt-1">↳ Replied</p>
                     )}
                   </div>
-                  {isOpen ? <ChevronUp className="w-4 h-4 text-gray-300 flex-shrink-0 mt-0.5" /> : <ChevronDown className="w-4 h-4 text-gray-300 flex-shrink-0 mt-0.5" />}
+                  <div className="flex items-center gap-2 flex-shrink-0">
+                    <button
+                      type="button"
+                      title="Delete feedback"
+                      onClick={(e) => deleteFeedback(item.id, e)}
+                      className="p-1 rounded-lg text-gray-400 hover:text-red-600 hover:bg-red-50 transition-colors"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                    {isOpen ? <ChevronUp className="w-4 h-4 text-gray-300 mt-0.5" /> : <ChevronDown className="w-4 h-4 text-gray-300 mt-0.5" />}
+                  </div>
                 </button>
 
                 {/* Expanded detail + reply */}

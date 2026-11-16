@@ -161,6 +161,28 @@ service cloud.firestore {
       allow delete: if isSignedIn() && resource.data.uid == request.auth.uid;
     }
 
+    // ── Feedback ─────────────────────────────────────────────────────────────
+    match /feedback/{feedbackId} {
+      // Users can read their own feedback; Admins can read all feedback
+      allow read: if isSignedIn()
+        && (resource == null || resource.data.uid == request.auth.uid || isAdmin());
+
+      // Any signed in user can submit feedback with their own uid
+      allow create: if isSignedIn()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.text is string
+        && request.resource.data.text.size() > 0
+        && request.resource.data.text.size() <= 2000
+        && request.resource.data.type in ['feature', 'bug', 'other']
+        && request.resource.data.status == 'new';
+
+      // Admins can update status (seen, replied) and add reply
+      allow update: if isAdmin();
+
+      // Admins can delete feedback
+      allow delete: if isAdmin();
+    }
+
     // ── Study Rooms ───────────────────────────────────────────────────────────
     match /studyRooms/{roomId} {
       allow read: if true;
