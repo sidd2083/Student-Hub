@@ -154,9 +154,13 @@ function AppRoutes() {
         <Route path="/notes"     component={Notes} />
         <Route path="/pyqs"      component={Pyqs} />
         <Route path="/tools/gpa-calculator"        component={GpaCalculator} />
+        <Route path="/gpa-calculator"              component={GpaCalculator} />
         <Route path="/tools/attendance-calculator" component={AttendanceCalculator} />
         <Route path="/tools/nepali-typing"         component={NepaliTyping} />
+        <Route path="/nepali-typing"               component={NepaliTyping} />
         <Route path="/tools/english-typing"        component={EnglishTyping} />
+        <Route path="/english-typing"              component={EnglishTyping} />
+        <Route path="/typing-practice"             component={NepaliTyping} />
         <Route path="/tools"     component={Tools} />
         <Route path="/about"     component={About} />
         <Route path="/contact"   component={Contact} />

@@ -246,7 +246,7 @@ export default function StudyRoomCreate() {
                     <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-purple-100 dark:bg-purple-900/40 text-purple-600 dark:text-purple-400 font-medium">AI Partner</span>
                   </div>
                   <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
-                    Solo private room. Puku — your AI study bestie — joins automatically to motivate and keep you company. Free, no API needed!
+                    Solo private room. Puku — your AI study bestie — joins automatically to motivate and keep you company.
                   </p>
                 </div>
               </div>

@@ -851,6 +851,72 @@ function SeoSection() {
         ))}
       </div>
 
+      {/* Speed Benchmark Table */}
+      <div>
+        <h2 className="text-base font-bold text-gray-800 mb-3">
+          English Typing Speed Standards — Nepal Government, Banking & Global Exams
+        </h2>
+        <div className="overflow-x-auto">
+          <table className="w-full text-xs border border-gray-200 rounded-xl overflow-hidden shadow-sm">
+            <thead className="bg-blue-50 text-gray-700">
+              <tr>
+                <th className="px-3 py-2.5 text-left font-bold">Category / Career</th>
+                <th className="px-3 py-2.5 text-center font-bold">Target Speed (WPM)</th>
+                <th className="px-3 py-2.5 text-center font-bold">Min Accuracy</th>
+                <th className="px-3 py-2.5 text-left font-bold">Benchmark Notes</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray-100 bg-white">
+              {[
+                ["Lok Sewa Computer Operator", "40+ WPM", "90%", "Official practical examination standard"],
+                ["Banking Sector (NRB, RBB, NBL, ADBL)", "35+ WPM", "90%", "Assistant & IT recruitment examinations"],
+                ["Civil Service / Administrative Assistant", "35 WPM", "90%", "General government typing benchmark"],
+                ["Data Entry Specialist & BPO", "45–55 WPM", "95%", "Fast-paced corporate data processing"],
+                ["Software Engineers & Programmers", "50–70 WPM", "95%", "High code drafting and debugging speed"],
+                ["Average Everyday Typist", "30–35 WPM", "85%", "General academic and typing speed"],
+              ].map(([cat, spd, acc, note]) => (
+                <tr key={cat}>
+                  <td className="px-3 py-2.5 font-semibold text-gray-800">{cat}</td>
+                  <td className="px-3 py-2.5 text-center font-bold text-blue-600">{spd}</td>
+                  <td className="px-3 py-2.5 text-center text-emerald-600 font-semibold">{acc}</td>
+                  <td className="px-3 py-2.5 text-gray-500">{note}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* QWERTY Finger Placement Guide */}
+      <div className="bg-gray-50 border border-gray-200 rounded-xl p-4 space-y-3">
+        <h3 className="font-bold text-sm text-gray-900">
+          QWERTY Touch Typing Mastery — Finger Placement & Tactile Bumps
+        </h3>
+        <p className="text-xs text-gray-600 leading-relaxed">
+          Touch typing relies on tactile muscle memory. Notice the tiny raised horizontal bumps on your physical <strong>F</strong> and <strong>J</strong> keys. These guide your index fingers back to the home position without looking down:
+        </p>
+        <div className="grid sm:grid-cols-2 gap-3 text-xs">
+          <div className="bg-white border border-gray-200 rounded-lg p-3">
+            <span className="font-bold text-blue-700 block mb-1">👈 Left Hand (Home Row: A - S - D - F)</span>
+            <ul className="space-y-0.5 text-gray-600 text-[11px]">
+              <li><strong>Pinky:</strong> A, Q, Z, Left Shift, CapsLock</li>
+              <li><strong>Ring:</strong> S, W, X</li>
+              <li><strong>Middle:</strong> D, E, C</li>
+              <li><strong>Index:</strong> F (Ridge key), G, R, T, V, B</li>
+            </ul>
+          </div>
+          <div className="bg-white border border-gray-200 rounded-lg p-3">
+            <span className="font-bold text-indigo-700 block mb-1">👉 Right Hand (Home Row: J - K - L - ;)</span>
+            <ul className="space-y-0.5 text-gray-600 text-[11px]">
+              <li><strong>Index:</strong> J (Ridge key), H, U, Y, N, M</li>
+              <li><strong>Middle:</strong> K, I, , (comma)</li>
+              <li><strong>Ring:</strong> L, O, . (period)</li>
+              <li><strong>Pinky:</strong> ; (semicolon), P, /, Enter, Right Shift</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
       <div className="bg-blue-50 border border-blue-100 rounded-xl p-4">
         <h3 className="font-bold text-sm text-blue-800 mb-2">Also Practice on Student Hub</h3>
         <div className="flex flex-wrap gap-2">

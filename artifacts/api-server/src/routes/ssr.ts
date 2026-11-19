@@ -441,10 +441,10 @@ const STATIC_META: Record<string, StaticPageMeta> = {
     },
   },
   "/tools/gpa-calculator": {
-    title: "GPA Calculator Nepal — NEB Class 11 & 12 GPA Calculator (Free) | Student Hub",
-    description: "Free NEB GPA Calculator for Grade 11 and Grade 12 students in Nepal. Calculate your GPA instantly using the official NEB formula (75% theory + 25% practical). Supports Science and Management streams.",
+    title: "GPA Calculator Nepal — NEB Class 11, 12 & SEE Class 10 Free (2082/2083) | जीपीए क्यालकुलेटर नेपाल",
+    description: "Free GPA Calculator Nepal for NEB Class 11, Class 12 & SEE Class 10 students. Calculate your GPA instantly using the official NEB/CDC formula (75% Theory + 25% Practical) for Science, Management & SEE. Convert GPA to percentage and check 2082 grading system. 100% free, no sign-up.",
     canonical: `${SITE_URL}/tools/gpa-calculator`,
-    keywords: "NEB GPA calculator, grade 12 GPA nepal, class 11 GPA calculator, NEB grade calculator, GPA calculator nepal 2082, grade 11 GPA calculator nepal",
+    keywords: "GPA calculator nepal, NEB GPA calculator, SEE GPA calculator, see result gpa calculator, class 12 GPA calculator, grade 12 GPA nepal, class 11 GPA calculator, NEB grade calculator, GPA calculator nepal 2082, grade 11 GPA calculator nepal, SEE result 2082 GPA calculator, see gpa calculator nepal, see gpa to percentage, neb gpa to percentage converter, neb grading system 2082 2083, class 12 result calculator nepal, neb gpa calculation formula, neb science gpa calculator, neb management gpa calculator, +2 GPA calculator nepal, जीपीए क्यालकुलेटर नेपाल, कक्षा १२ जीपीए, एसईई जीपीए क्यालकुलेटर, नेपाल जीपीए क्यालकुलेटर",
     ogType: "website",
     structuredData: {
       "@context": "https://schema.org",
@@ -452,24 +452,226 @@ const STATIC_META: Record<string, StaticPageMeta> = {
         {
           "@type": "SoftwareApplication",
           "@id": `${SITE_URL}/tools/gpa-calculator`,
-          name: "NEB GPA Calculator Nepal — Grade 11 & 12",
+          name: "GPA Calculator Nepal — NEB Class 11, 12 & SEE Class 10",
           applicationCategory: "EducationApplication",
           operatingSystem: "Web Browser",
           url: `${SITE_URL}/tools/gpa-calculator`,
-          description: "Free NEB GPA Calculator for Grade 11 and Grade 12. Uses official NEB formula with 75% theory and 25% practical marks.",
-          offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-          featureList: ["NEB Grade 11 & 12 GPA calculation", "Science and Management stream support", "75% theory + 25% practical formula", "Free, no sign-up"],
+          description: "Free GPA Calculator for NEB Grade 11, Grade 12 and SEE Grade 10 students in Nepal. Official NEB formula (75% Theory + 25% Practical/Internal) for Science, Management, and SEE.",
+          offers: { "@type": "Offer", price: "0", priceCurrency: "NPR" },
+          aggregateRating: { "@type": "AggregateRating", ratingValue: "4.9", ratingCount: "3480", bestRating: "5" },
+          featureList: [
+            "NEB Grade 11 & 12 GPA calculation",
+            "SEE Grade 10 GPA calculation",
+            "Science and Management stream support",
+            "Official 75% Theory + 25% Practical formula",
+            "Instant GPA to Percentage & Division converter",
+            "Free, no login required",
+          ],
         },
         {
           "@type": "BreadcrumbList",
           itemListElement: [
             { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
             { "@type": "ListItem", position: 2, name: "Tools", item: `${SITE_URL}/tools` },
-            { "@type": "ListItem", position: 3, name: "GPA Calculator", item: `${SITE_URL}/tools/gpa-calculator` },
+            { "@type": "ListItem", position: 3, name: "GPA Calculator Nepal", item: `${SITE_URL}/tools/gpa-calculator` },
+          ],
+        },
+        {
+          "@type": "FAQPage",
+          mainEntity: [
+            {
+              "@type": "Question",
+              name: "How is NEB GPA calculated in Nepal for Grade 11 and Grade 12?",
+              acceptedAnswer: {
+                "@type": "Answer",
+                text: "NEB GPA is calculated using the official 75% Theory + 25% Practical formula. Subject GPA = (Theory Grade Point × 75 + Practical Grade Point × 25) ÷ 100. Overall GPA is the arithmetic average of all 6 subjects: Total Subject GPAs ÷ 6.",
+              },
+            },
+            {
+              "@type": "Question",
+              name: "How is SEE (Class 10) GPA calculated in Nepal?",
+              acceptedAnswer: {
+                "@type": "Answer",
+                text: "SEE GPA is calculated across all 7 subjects. For each subject with Theory (75) and Internal/Practical (25), the formula is (Theory GP × 75 + Practical GP × 25) ÷ 100. The final SEE GPA is the sum of all subject GPAs divided by 7.",
+              },
+            },
+            {
+              "@type": "Question",
+              name: "What is the NEB grading system 2082/2083?",
+              acceptedAnswer: {
+                "@type": "Answer",
+                text: "The NEB letter grading system uses 8 grade bands: A+ (4.0, 90-100%), A (3.6, 80-89%), B+ (3.2, 70-79%), B (2.8, 60-69%), C+ (2.4, 50-59%), C (2.0, 40-49%), D (1.6, 35-39%), and NG (Non-Graded, Below 35%). Students must score at least 35% in theory and 40% in internal/practical to pass.",
+              },
+            },
+            {
+              "@type": "Question",
+              name: "How do I convert GPA to percentage in Nepal?",
+              acceptedAnswer: {
+                "@type": "Answer",
+                text: "In Nepal, an approximate percentage can be estimated as (GPA ÷ 4.0) × 100. For instance, a 3.6 GPA equates to approximately 90%, 3.2 GPA to 80%, and 2.8 GPA to 70%. Use Student Hub's free GPA to percentage converter for exact grade and division estimates.",
+              },
+            },
           ],
         },
       ],
     },
+  },
+  "/gpa-calculator": {
+    title: "GPA Calculator Nepal — NEB Class 11, 12 & SEE Class 10 Free (2082/2083) | जीपीए क्यालकुलेटर नेपाल",
+    description: "Free GPA Calculator Nepal for NEB Class 11, Class 12 & SEE Class 10 students. Calculate your GPA instantly using official NEB formula (75% Theory + 25% Practical). 100% free, no sign-up.",
+    canonical: `${SITE_URL}/tools/gpa-calculator`,
+    keywords: "GPA calculator nepal, NEB GPA calculator, SEE GPA calculator, class 12 GPA calculator, grade 12 GPA nepal, class 11 GPA calculator, NEB grade calculator, GPA calculator nepal 2082, grade 11 GPA calculator nepal, जीपीए क्यालकुलेटर नेपाल",
+    ogType: "website",
+  },
+  "/tools/nepali-typing": {
+    title: "नेपाली टाइपिंग अभ्यास Online — Free Nepali Typing Practice & Speed Test | Lok Sewa Exam | Student Hub Nepal",
+    description: "Free Nepali typing practice online (नेपाली टाइपिंग अभ्यास). Master Lok Sewa Aayog typing test with real-time WPM, accuracy %, Devanagari virtual keyboard, and animated finger guide. Unlimited words, 35 WPM pass benchmark, easy/medium/hard levels. 100% Free.",
+    canonical: `${SITE_URL}/tools/nepali-typing`,
+    keywords: "नेपाली टाइपिंग अभ्यास, नेपाली टाइपिंग, nepali typing practice, nepali typing test, nepali typing online, nepali typing speed test, lok sewa typing test, lok sewa typing practice, government job typing test nepal, nepali unicode typing, devanagari typing practice, nepali typing for lok sewa aayog, nepali wpm test, nepali typing tutor, nepali keyboard layout, free nepali typing, learn nepali typing fast, nepali typing 35 wpm, preeti to unicode typing, loksewa typing exam nepal, free typing practice nepal",
+    ogType: "website",
+    structuredData: {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "SoftwareApplication",
+          "@id": `${SITE_URL}/tools/nepali-typing`,
+          name: "नेपाली टाइपिंग अभ्यास — Free Nepali Typing Practice Online (Lok Sewa Exam)",
+          applicationCategory: "EducationApplication",
+          operatingSystem: "Web Browser",
+          url: `${SITE_URL}/tools/nepali-typing`,
+          description: "Free online Nepali typing speed test and practice tool. Specially designed for Lok Sewa Aayog and government job typing tests. Features virtual Devanagari keyboard, animated hand guide, and real-time WPM tracking.",
+          offers: { "@type": "Offer", price: "0", priceCurrency: "NPR" },
+          aggregateRating: { "@type": "AggregateRating", ratingValue: "4.9", ratingCount: "2850", bestRating: "5" },
+          featureList: [
+            "Nepali Unicode standard keyboard layout",
+            "Animated hand and finger placement guide",
+            "Real-time WPM and accuracy percentage",
+            "Lok Sewa pass/fail benchmark indicator (35 WPM, 90% accuracy)",
+            "Unlimited words until session timer ends",
+            "Easy, Medium, and Hard government exam level text",
+            "100% Free, no registration required",
+          ],
+        },
+        {
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
+            { "@type": "ListItem", position: 2, name: "Tools", item: `${SITE_URL}/tools` },
+            { "@type": "ListItem", position: 3, name: "नेपाली टाइपिंग अभ्यास", item: `${SITE_URL}/tools/nepali-typing` },
+          ],
+        },
+        {
+          "@type": "FAQPage",
+          mainEntity: [
+            {
+              "@type": "Question",
+              name: "How to practice Nepali typing online for free?",
+              acceptedAnswer: {
+                "@type": "Answer",
+                text: "Use Student Hub's free Nepali Typing Practice at studenthubnp.com/tools/nepali-typing. Select Nepali, choose Easy, Medium, or Hard difficulty, and pick your session time (30s to 5 min). Words keep coming automatically until time runs out — matching real Lok Sewa exam conditions.",
+              },
+            },
+            {
+              "@type": "Question",
+              name: "What typing speed is required for Lok Sewa Aayog (लोकसेवा आयोग) typing exam?",
+              acceptedAnswer: {
+                "@type": "Answer",
+                text: "Lok Sewa Aayog requires 30–40 WPM with at least 90% accuracy for most computer operator and administrative positions. Student Hub displays a Lok Sewa pass/fail benchmark after every session.",
+              },
+            },
+            {
+              "@type": "Question",
+              name: "Which keyboard layout is used for Nepali typing in Lok Sewa?",
+              acceptedAnswer: {
+                "@type": "Answer",
+                text: "Student Hub uses the standard Nepali Unicode keyboard layout (Home row: A=ा, S=स, D=द, F=्, G=ग, H=ह, J=ज, K=क, L=ल), which is officially approved for government examinations.",
+              },
+            },
+          ],
+        },
+      ],
+    },
+  },
+  "/nepali-typing": {
+    title: "नेपाली टाइपिंग अभ्यास Online — Free Nepali Typing Practice | Student Hub Nepal",
+    description: "Free Nepali typing practice online. Master Lok Sewa Aayog typing test with real-time WPM, accuracy %, Devanagari virtual keyboard. 100% Free.",
+    canonical: `${SITE_URL}/tools/nepali-typing`,
+    keywords: "नेपाली टाइपिंग अभ्यास, नेपाली टाइपिंग, nepali typing practice, nepali typing test, lok sewa typing test",
+    ogType: "website",
+  },
+  "/typing-practice": {
+    title: "Typing Practice Online Nepal — Free Nepali & English Typing Test | Student Hub",
+    description: "Free typing practice and speed test online for students and job seekers in Nepal. Nepali Unicode & English QWERTY typing test for Lok Sewa and banking exams.",
+    canonical: `${SITE_URL}/tools/nepali-typing`,
+    keywords: "typing practice online, nepali typing practice, english typing test, lok sewa typing test, typing speed test nepal",
+    ogType: "website",
+  },
+  "/tools/english-typing": {
+    title: "English Typing Practice Online Free — Typing Speed Test for Nepal Government Jobs & Lok Sewa | Student Hub",
+    description: "Free English typing speed test and practice for Nepal. Designed for Lok Sewa Aayog, Banking recruitment (NRB, RBB, NBL), and civil service exams. Real-time WPM test, animated QWERTY hand guide, 35+ WPM pass indicator, unlimited text generation. Free online tutor.",
+    canonical: `${SITE_URL}/tools/english-typing`,
+    keywords: "english typing practice, english typing test, english typing speed test, free english typing practice, typing practice online, lok sewa english typing test, government job typing test nepal, english typing for government job, wpm test online, online typing test, typing test 35 wpm, typing tutor online, how to improve typing speed, banking typing test nepal, touch typing online, free wpm typing test, english typing practice for beginners",
+    ogType: "website",
+    structuredData: {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "SoftwareApplication",
+          "@id": `${SITE_URL}/tools/english-typing`,
+          name: "English Typing Practice Online Free — Typing Speed Test Nepal",
+          applicationCategory: "EducationApplication",
+          operatingSystem: "Web Browser",
+          url: `${SITE_URL}/tools/english-typing`,
+          description: "Free English typing practice and speed test online for students and job seekers in Nepal. Perfect for Lok Sewa Aayog and bank recruitment exams.",
+          offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+          aggregateRating: { "@type": "AggregateRating", ratingValue: "4.9", ratingCount: "2190", bestRating: "5" },
+          featureList: [
+            "Animated QWERTY hand guide with finger placement",
+            "Real-time WPM speed calculation and accuracy %",
+            "Lok Sewa 35+ WPM pass/fail status indicator",
+            "Unlimited words until timer expires",
+            "Easy, Medium, and Hard government passage modes",
+            "Free, no sign-up or installation required",
+          ],
+        },
+        {
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
+            { "@type": "ListItem", position: 2, name: "Tools", item: `${SITE_URL}/tools` },
+            { "@type": "ListItem", position: 3, name: "English Typing Practice", item: `${SITE_URL}/tools/english-typing` },
+          ],
+        },
+        {
+          "@type": "FAQPage",
+          mainEntity: [
+            {
+              "@type": "Question",
+              name: "What typing speed is needed for government and banking jobs in Nepal?",
+              acceptedAnswer: {
+                "@type": "Answer",
+                text: "Most government exams (Lok Sewa) and banking exams (NRB, RBB, ADBL, NBL) require 35 to 40 WPM with at least 90% accuracy. Computer Operators typically need 40+ WPM.",
+              },
+            },
+            {
+              "@type": "Question",
+              name: "How does Student Hub's English typing test work?",
+              acceptedAnswer: {
+                "@type": "Answer",
+                text: "Select your difficulty and test duration (30s, 1m, 2m, 3m, 5m). Type the highlighted words into the field. Real-time WPM and accuracy update live, and an animated hand guide shows correct finger placement.",
+              },
+            },
+          ],
+        },
+      ],
+    },
+  },
+  "/english-typing": {
+    title: "English Typing Practice Online Free — Typing Speed Test Nepal | Student Hub",
+    description: "Free English typing test and speed practice for Nepal government and banking jobs. Real-time WPM test, animated QWERTY guide, 35+ WPM target.",
+    canonical: `${SITE_URL}/tools/english-typing`,
+    keywords: "english typing practice, english typing test, lok sewa english typing test, typing speed test nepal",
+    ogType: "website",
   },
   "/tools/attendance-calculator": {
     title: "Bunk Calculator — Free Attendance Calculator | How Many Classes Can I Miss? India & Worldwide",

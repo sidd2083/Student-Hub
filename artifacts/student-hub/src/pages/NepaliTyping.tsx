@@ -939,6 +939,98 @@ function SeoSection({ language }: { language: Language }) {
         ))}
       </div>
 
+      {/* Lok Sewa Official Standards Table */}
+      <div>
+        <h2 className="text-base font-bold text-gray-800 mb-3">
+          लोक सेवा आयोग तथा सरकारी जागिर टाइपिंग गति मापदण्ड (Lok Sewa Typing Speed Benchmarks)
+        </h2>
+        <div className="overflow-x-auto">
+          <table className="w-full text-xs border border-gray-200 rounded-xl overflow-hidden shadow-sm">
+            <thead className="bg-blue-50 text-gray-700">
+              <tr>
+                <th className="px-3 py-2.5 text-left font-bold">पद / सेवा (Position)</th>
+                <th className="px-3 py-2.5 text-center font-bold">नेपाली गति (WPM)</th>
+                <th className="px-3 py-2.5 text-center font-bold">अंग्रेजी गति (WPM)</th>
+                <th className="px-3 py-2.5 text-center font-bold">न्यूनतम शुद्धता</th>
+                <th className="px-3 py-2.5 text-left font-bold">परीक्षा समय</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray-100 bg-white">
+              {[
+                ["कम्प्युटर अपरेटर (Computer Operator - Lok Sewa)", "३५ WPM", "४० WPM", "९०%", "५ मिनेट (5 Min)"],
+                ["सहायक कम्प्युटर अपरेटर (Asst. Computer Operator)", "३० WPM", "३५ WPM", "९०%", "५ मिनेट (5 Min)"],
+                ["नायब सुब्बा / प्रशासन सहायक (Nayab Subba / Admin)", "२५-३० WPM", "३०-३५ WPM", "९०%", "५ मिनेट (5 Min)"],
+                ["खरिदार / कार्यालय सहायक (Kharidar / Office Asst)", "२०-२५ WPM", "२५-३० WPM", "८५%", "५ मिनेट (5 Min)"],
+                ["नेपाल राष्ट्र बैंक / वाणिज्य बैंक (NRB / Banking)", "३० WPM", "३५ WPM", "९०%", "५ मिनेट (5 Min)"],
+              ].map(([pos, nep, eng, acc, dur]) => (
+                <tr key={pos}>
+                  <td className="px-3 py-2.5 font-semibold text-gray-800">{pos}</td>
+                  <td className="px-3 py-2.5 text-center font-bold text-blue-600">{nep}</td>
+                  <td className="px-3 py-2.5 text-center font-bold text-indigo-600">{eng}</td>
+                  <td className="px-3 py-2.5 text-center text-emerald-600 font-semibold">{acc}</td>
+                  <td className="px-3 py-2.5 text-gray-600">{dur}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* Nepali Unicode vs Preeti Guide */}
+      <div className="bg-gray-50 border border-gray-200 rounded-xl p-4 space-y-3">
+        <h3 className="font-bold text-sm text-gray-900">
+          Nepali Unicode vs Preeti Font — लोकसेवा परीक्षामा किन Unicode अनिवार्य छ?
+        </h3>
+        <p className="text-xs text-gray-600 leading-relaxed">
+          पहिले सरकारी कार्यालयहरूमा <strong>Preeti Font</strong> प्रयोग गरिन्थ्यो। तर Preeti फन्ट प्रणालीमा मात्र निर्भर हुने भएकोले मोबाइल, इन्टरनेट र डाटाबेसमा अक्षर बिग्रिने समस्या हुन्थ्यो। हाल लोक सेवा आयोग (Lok Sewa Aayog) तथा सम्पूर्ण सरकारी निकायहरूले <strong>Nepali Unicode (नेपाली युनिकोड)</strong> लाई आधिकारिक रूपमा अनिवार्य गरेका छन्।
+        </p>
+        <div className="grid sm:grid-cols-2 gap-3 text-xs">
+          <div className="bg-white border border-gray-200 rounded-lg p-3">
+            <span className="font-bold text-red-600 block mb-1">❌ Preeti Font (पुरानो / अप्रचलित)</span>
+            <ul className="list-disc list-inside space-y-1 text-gray-500 text-[11px]">
+              <li>फन्ट इन्स्टल नभएमा अक्षरहरू अंग्रेजी जस्तो देखिने</li>
+              <li>वेबसाइट र मोबाइलमा सपोर्ट नहुने</li>
+              <li>सरकारी डाटाबेसमा सर्च गर्न नमिल्ने</li>
+            </ul>
+          </div>
+          <div className="bg-white border border-gray-200 rounded-lg p-3">
+            <span className="font-bold text-green-600 block mb-1">✅ Nepali Unicode (आधिकारिक / परीक्षा योग्य)</span>
+            <ul className="list-disc list-inside space-y-1 text-gray-600 text-[11px]">
+              <li>कुनै फन्ट इन्स्टल नगरी जुनसुकै कम्प्युटर वा मोबाइलमा चल्ने</li>
+              <li>लोक सेवा आयोगको कम्प्युटर प्रयोगात्मक परीक्षामा प्रयोग हुने</li>
+              <li>Student Hub को यो टूल शतप्रतिशत आधिकारिक युनिकोड लेआउटमा आधारित</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      {/* Keyboard Layout Guide & Conjuncts */}
+      <div className="space-y-3">
+        <h3 className="font-bold text-sm text-gray-900">
+          Nepali Unicode की-बोर्ड लेआउट र आधा अक्षर (संयुक्ताक्षर) टाइप गर्ने नियम
+        </h3>
+        <p className="text-xs text-gray-600 leading-relaxed">
+          नेपाली युनिकोडमा आधा अक्षर टाइप गर्न <strong>हलन्त (् - Key F)</strong> को प्रयोग गरिन्छ:
+        </p>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+          {[
+            { ch: "क्ष", seq: "क + ् + ष (K + F + Shift+I)" },
+            { ch: "त्र", seq: "त + ् + र (T + F + R)" },
+            { ch: "ज्ञ", seq: "ज + ् + ञ (J + F + Shift+5)" },
+            { ch: "श्र", seq: "श + ् + र (Z + F + R)" },
+            { ch: "द्द", seq: "द + ् + द (D + F + D)" },
+            { ch: "द्ध", seq: "द + ् + ध (D + F + Shift+D)" },
+            { ch: "प्र", seq: "प + ् + र (M + F + R)" },
+            { ch: "ट्ट", seq: "ट + ् + ट (Shift+T + F + Shift+T)" },
+          ].map(c => (
+            <div key={c.ch} className="bg-white border border-gray-200 rounded-lg p-2.5 text-center">
+              <span className="text-base font-black text-blue-700 block mb-0.5">{c.ch}</span>
+              <span className="text-[10px] text-gray-500 block font-mono">{c.seq}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+
       <div className="bg-blue-50 border border-blue-100 rounded-xl p-4">
         <h3 className="font-bold text-sm text-blue-800 mb-2">Also on Student Hub</h3>
         <div className="flex flex-wrap gap-2">
