@@ -25,22 +25,26 @@ const fInt  = (f, k) => Number(f[k]?.integerValue ?? f[k]?.doubleValue ?? 0);
 
 async function fetchAll(collection) {
   const docs = [];
-  let pageToken = "";
-  for (let attempt = 0; attempt < 20; attempt++) {
-    const url =
-      `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents/${collection}` +
-      `?pageSize=300` +
-      (pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : "") +
-      (API_KEY   ? `&key=${encodeURIComponent(API_KEY)}`         : "");
-    const res  = await fetch(url, { signal: AbortSignal.timeout(15_000) });
-    if (!res.ok) {
-      console.warn(`  ⚠  Firestore ${collection} returned ${res.status}`);
-      break;
+  try {
+    let pageToken = "";
+    for (let attempt = 0; attempt < 20; attempt++) {
+      const url =
+        `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents/${collection}` +
+        `?pageSize=300` +
+        (pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : "") +
+        (API_KEY   ? `&key=${encodeURIComponent(API_KEY)}`         : "");
+      const res  = await fetch(url, { signal: AbortSignal.timeout(10_000) });
+      if (!res.ok) {
+        console.warn(`  ⚠  Firestore ${collection} returned ${res.status}`);
+        break;
+      }
+      const data = await res.json();
+      docs.push(...(data.documents ?? []));
+      if (!data.nextPageToken) break;
+      pageToken = data.nextPageToken;
     }
-    const data = await res.json();
-    docs.push(...(data.documents ?? []));
-    if (!data.nextPageToken) break;
-    pageToken = data.nextPageToken;
+  } catch (err) {
+    console.warn(`  ⚠  Firestore ${collection} fetch warning:`, err.message);
   }
   return docs;
 }
@@ -64,6 +68,8 @@ const STATIC_URLS = [
   { loc: `${SITE_URL}/tools`,                       priority: "0.90", changefreq: "monthly" },
   { loc: `${SITE_URL}/tools/gpa-calculator`,        priority: "1.0",  changefreq: "weekly"  },
   { loc: `${SITE_URL}/tools/attendance-calculator`, priority: "1.0",  changefreq: "weekly"  },
+  { loc: `${SITE_URL}/tools/nepali-typing`,         priority: "1.0",  changefreq: "weekly"  },
+  { loc: `${SITE_URL}/tools/english-typing`,        priority: "1.0",  changefreq: "weekly"  },
   { loc: `${SITE_URL}/about`,                       priority: "0.60", changefreq: "monthly" },
   { loc: `${SITE_URL}/contact`,                     priority: "0.50", changefreq: "monthly" },
   { loc: `${SITE_URL}/privacy`,                     priority: "0.40", changefreq: "yearly"  },
@@ -83,53 +89,77 @@ const ROBOTS = [
   "Allow: /tools",
   "Allow: /tools/gpa-calculator",
   "Allow: /tools/attendance-calculator",
+  "Allow: /tools/nepali-typing",
+  "Allow: /tools/english-typing",
+  "Allow: /gpa-calculator",
+  "Allow: /nepali-typing",
+  "Allow: /english-typing",
+  "Allow: /typing-practice",
   "Allow: /about",
   "Allow: /contact",
   "Allow: /privacy",
   "Allow: /terms",
+  "Allow: /creators",
+  "Allow: /siddhant-lamichhane",
+  "Allow: /aarogya-sapkota",
   "",
+  "Disallow: /admin",
+  "Disallow: /admin/",
+  "Disallow: /api/",
+  "Disallow: /study-rooms/",
   "Disallow: /dashboard",
+  "Disallow: /settings",
   "Disallow: /todo",
   "Disallow: /pomodoro",
-  "Disallow: /ai",
   "Disallow: /leaderboard",
-  "Disallow: /settings",
-  "Disallow: /admin",
+  "Disallow: /missions",
   "Disallow: /saved",
   "Disallow: /report",
-  "Disallow: /login",
-  "Disallow: /setup-profile",
-  "Disallow: /onboarding",
-  "Disallow: /missions",
   "Disallow: /badges",
-  "Disallow: /api/",
+  "Disallow: /ai",
   "",
-  "Crawl-delay: 1",
-  "",
-  `Sitemap: ${SITE_URL}/sitemap.xml`,
   `Sitemap: ${SITE_URL}/sitemap-index.xml`,
 ].join("\n");
 
 async function generate() {
   const today = new Date().toISOString().split("T")[0];
-  console.log("\n⚡ Generating sitemap...");
 
-  const [noteDocs, pyqDocs] = await Promise.all([
-    fetchAll("notes"),
-    fetchAll("pyqs"),
-  ]);
+  console.log("  Fetching notes from Firestore...");
+  const rawNotes = await fetchAll("notes");
+  console.log(`  Fetched ${rawNotes.length} notes`);
 
-  const noteUrls = noteDocs.filter(d => d.fields).map(d => ({
-    loc:        `${SITE_URL}/notes/${docId(d.name)}-grade-${fInt(d.fields, "grade")}-${toSlug(fStr(d.fields, "subject"))}-${toSlug(fStr(d.fields, "title"))}`,
-    priority:   "0.75",
-    changefreq: "monthly",
-  }));
+  console.log("  Fetching PYQs from Firestore...");
+  const rawPyqs = await fetchAll("pyqs");
+  console.log(`  Fetched ${rawPyqs.length} PYQs`);
 
-  const pyqUrls = pyqDocs.filter(d => d.fields).map(d => ({
-    loc:        `${SITE_URL}/pyq/${docId(d.name)}-grade-${fInt(d.fields, "grade")}-${toSlug(fStr(d.fields, "subject"))}-${fInt(d.fields, "year")}-${toSlug(fStr(d.fields, "title"))}`,
-    priority:   "0.75",
-    changefreq: "monthly",
-  }));
+  const noteUrls = rawNotes.map(doc => {
+    const id      = docId(doc.name);
+    const f       = doc.fields ?? {};
+    const grade   = fInt(f, "grade");
+    const subject = fStr(f, "subject");
+    const title   = fStr(f, "title");
+    const slug    = `${id}-grade-${grade}-${toSlug(subject)}-${toSlug(title)}`;
+    return {
+      loc:        `${SITE_URL}/notes/${slug}`,
+      priority:   "0.80",
+      changefreq: "monthly",
+    };
+  });
+
+  const pyqUrls = rawPyqs.map(doc => {
+    const id      = docId(doc.name);
+    const f       = doc.fields ?? {};
+    const grade   = fInt(f, "grade");
+    const subject = fStr(f, "subject");
+    const title   = fStr(f, "title");
+    const year    = fInt(f, "year");
+    const slug    = `${id}-grade-${grade}-${toSlug(subject)}-${year}-${toSlug(title)}`;
+    return {
+      loc:        `${SITE_URL}/pyq/${slug}`,
+      priority:   "0.75",
+      changefreq: "monthly",
+    };
+  });
 
   const allUrls = [...STATIC_URLS, ...noteUrls, ...pyqUrls];
 
@@ -150,6 +180,5 @@ async function generate() {
 generate()
   .then(() => console.log("✓  Sitemap generation complete\n"))
   .catch(err => {
-    console.error("✗  Sitemap generation failed:", err.message);
-    process.exit(1);
+    console.warn("⚠  Sitemap generation warning (non-fatal):", err.message);
   });
