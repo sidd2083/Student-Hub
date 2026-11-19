@@ -27,10 +27,29 @@ createRoot(document.getElementById("root")!).render(
   </HelmetProvider>
 );
 
+// Instantly remove and block any stale developer-mode restriction overlay from cached HTML
+try {
+  const killStaleRestriction = () => {
+    const el = document.getElementById("__sh_block");
+    if (el) el.remove();
+  };
+  killStaleRestriction();
+  if (typeof MutationObserver !== "undefined") {
+    new MutationObserver(killStaleRestriction).observe(document.documentElement, {
+      childList: true,
+      subtree: true,
+    });
+  }
+} catch {}
+
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
     navigator.serviceWorker
       .register("/sw.js")
+      .then((reg) => {
+        // Check for updates on every page load
+        reg.update().catch(() => {});
+      })
       .catch((err) => console.warn("[SW] Registration failed:", err));
   });
 }

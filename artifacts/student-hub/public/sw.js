@@ -1,4 +1,4 @@
-const CACHE_NAME = "student-hub-v10";
+const CACHE_NAME = "student-hub-v11";
 const SHELL_ASSETS = [
   "/",
   "/manifest.json",
@@ -70,20 +70,20 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // ── Navigation requests — stale-while-revalidate:
-  //    Serve the cached app shell INSTANTLY, then refresh it in the background.
-  //    Cache stored as "/" since all SPA routes serve the same HTML shell.
+  // ── Navigation requests — network-first with cache fallback:
+  //    Always fetch the fresh HTML from the server first so deploys are instant.
+  //    Fall back to cached shell ONLY when completely offline.
   if (request.mode === "navigate") {
     event.respondWith(
-      caches.open(CACHE_NAME).then((cache) =>
-        cache.match("/").then((cached) => {
-          const fetchPromise = fetch("/").then((res) => {
-            if (res.ok) cache.put("/", res.clone());
-            return res;
-          }).catch(() => cached);
-          return cached || fetchPromise;
+      fetch(request)
+        .then((res) => {
+          if (res.ok) {
+            const clone = res.clone();
+            caches.open(CACHE_NAME).then((c) => c.put("/", clone));
+          }
+          return res;
         })
-      )
+        .catch(() => caches.match("/"))
     );
     return;
   }
