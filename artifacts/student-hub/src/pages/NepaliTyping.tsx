@@ -609,24 +609,66 @@ export function TypingPractice({
   const seo = useMemo(() => {
     if (lang === "hindi") {
       return {
-        title: "Hindi Typing Practice Online Free — SSC, UPPSC, UPSC & CPCT Speed Test",
-        desc: "Practice Hindi typing online free (Mangal Inscript) for SSC CGL, CHSL, UPPSC, UPSC & CPCT exams. Live WPM, accuracy %, real keyboard & finger guide.",
+        title: "Hindi Typing Practice Online Free (हिंदी टाइपिंग) — SSC, UPPSC & UPSC",
+        desc: "Free Hindi typing practice (हिंदी टाइपिंग अभ्यास) on Mangal Inscript for SSC CGL, CHSL, UPPSC, UPSC & CPCT. Live keyboard, finger guide, WPM & accuracy stats.",
         canonical: "https://www.studenthubnp.com/tools/hindi-typing",
       };
     }
     if (lang === "english") {
       return {
         title: "English Typing Practice Online Free — Lok Sewa, SSC & Banking WPM Test",
-        desc: "Free English typing practice & WPM speed test for Lok Sewa, SSC, UPSC & banking exams. Practice words or paragraphs with real keyboard & finger guide.",
+        desc: "Boost your English typing speed online free for government & banking exams. Practice word drills or full paragraphs with live keyboard, finger guide & WPM stats.",
         canonical: "https://www.studenthubnp.com/tools/english-typing",
       };
     }
     return {
-      title: "Nepali Typing Practice Online Free — Typeshala Unicode & Lok Sewa Speed Test",
-      desc: "Practice Nepali typing online free like Typeshala. Test your WPM & accuracy for Lok Sewa Aayog with live Devanagari keyboard, finger guide & paragraph drills.",
+      title: "नेपाली टाइपिंग अभ्यास — Free Nepali Typing Practice & Speed Test",
+      desc: "Practice नेपाली टाइपिंग (Nepali Typing) online free like Typeshala. Test WPM & accuracy for Lok Sewa with live keyboard, hand guide & paragraph drills.",
       canonical: "https://www.studenthubnp.com/tools/nepali-typing",
     };
   }, [lang]);
+
+  const faqSchema = useMemo(
+    () => ({
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      mainEntity: [
+        {
+          "@type": "Question",
+          name: "How can I practice Nepali typing (नेपाली टाइपिंग अभ्यास) online for free?",
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: "Select Nepali above, choose Words or Paragraph mode, pick your difficulty (Easy, Medium, or Hard) and timer (1 to 10 minutes), and start typing directly on your keyboard. Live WPM, accuracy, and the on-screen Devanagari keyboard with finger guide update automatically.",
+          },
+        },
+        {
+          "@type": "Question",
+          name: "What typing speed is required for Lok Sewa Aayog (लोकसेवा आयोग) in Nepal?",
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: "Most Lok Sewa Aayog, Kharidar, Nayab Subba, and Computer Operator skill tests require 35 to 40 WPM in Nepali Unicode and English with at least 90% accuracy.",
+          },
+        },
+        {
+          "@type": "Question",
+          name: "How do I practice Hindi typing (हिंदी टाइपिंग) for SSC, UPPSC, and UPSC?",
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: "Switch the language tab to Hindi to practice the standard Mangal Inscript layout used in SSC CGL, CHSL, UPPSC, UPSC, High Court, and CPCT exams. Aim for 30+ WPM in Hindi with 90%+ accuracy.",
+          },
+        },
+        {
+          "@type": "Question",
+          name: "Which fingers go on the home row for Nepali and Hindi typing?",
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: "Place your left fingers on A, S, D, F and right fingers on J, K, L, ; while your thumbs rest on the Spacebar. Our interactive real-hand guide highlights the exact finger for every character.",
+          },
+        },
+      ],
+    }),
+    [],
+  );
 
   const formatTime = (sec: number) => {
     const m = Math.floor(sec / 60);
@@ -643,12 +685,13 @@ export function TypingPractice({
         <meta name="description" content={seo.desc} />
         <meta
           name="keywords"
-          content="nepali typing practice, hindi typing practice, uppsc typing practice, upsc typing practice, ssc typing test, typeshala online, nepali unicode typing, mangal inscript hindi typing, lok sewa typing test, english typing test"
+          content="nepali typing, nepali typing practice, नेपाली टाइपिंग, नेपाली टाइपिंग अभ्यास, नेपाली टाइपिङ, typeshala online, hindi typing, hindi typing practice, हिंदी टाइपिंग, हिंदी टाइपिंग अभ्यास, uppsc typing practice, upsc typing practice, ssc typing test, mangal inscript hindi typing, lok sewa typing test, english typing test"
         />
         <link rel="canonical" href={seo.canonical} />
         <meta property="og:title" content={seo.title} />
         <meta property="og:description" content={seo.desc} />
         <meta property="og:url" content={seo.canonical} />
+        <script type="application/ld+json">{JSON.stringify(faqSchema)}</script>
       </Helmet>
 
       <div className="max-w-4xl mx-auto px-3 sm:px-6 py-5 sm:py-7">
@@ -657,13 +700,13 @@ export function TypingPractice({
           <div>
             <h1 className="text-xl sm:text-2xl font-extrabold text-gray-900">
               {lang === "nepali"
-                ? "Nepali Typing Practice (Typeshala Online)"
+                ? "Nepali Typing Practice (नेपाली टाइपिंग अभ्यास)"
                 : lang === "hindi"
-                  ? "Hindi Typing Practice (Mangal / Inscript)"
-                  : "English Typing Speed Practice"}
+                  ? "Hindi Typing Practice (हिंदी टाइपिंग अभ्यास)"
+                  : "English Typing Practice & WPM Speed Test"}
             </h1>
             <p className="text-xs text-gray-500">
-              Click the box below and start typing — no OS keyboard setup needed.
+              Practice Nepali, Hindi, and English typing online with live WPM, accuracy, and finger guide.
             </p>
           </div>
           <Link
@@ -899,35 +942,93 @@ export function TypingPractice({
           </div>
         )}
 
-        {/* Concise Useful Reference & SEO Guide */}
-        <section className="mt-8 border-t border-gray-200 pt-6 space-y-6 text-gray-700">
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div className="bg-white border border-gray-200 rounded-xl p-4">
-              <div className="flex items-center gap-2 font-bold text-gray-900 text-sm mb-1">
-                <Keyboard className="w-4 h-4 text-blue-600" />
-                Nepali Unicode (Lok Sewa)
-              </div>
-              <p className="text-xs text-gray-600">
-                Standard Nepali typing layout used in Lok Sewa Aayog, Kharidar & Computer Operator exams. Target 35+ WPM with 90%+ accuracy.
+        {/* Rich SEO & AI Overview (GEO) Guide */}
+        <section className="mt-10 border-t border-gray-200 pt-7 space-y-8 text-gray-700">
+          {/* Direct-Answer Blocks for Google AI Overview */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="bg-gray-50 border border-gray-200 rounded-2xl p-5">
+              <h2 className="text-base font-bold text-gray-900 mb-2">
+                Nepali Typing Practice (नेपाली टाइपिंग अभ्यास) Online
+              </h2>
+              <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
+                Student Hub&apos;s free <strong>Nepali Typing Practice</strong> works like classic Typeshala directly in your browser. It uses the standard <strong>Nepali Unicode</strong> layout required for Nepal&apos;s <strong>Lok Sewa Aayog</strong>, Kharidar, Nayab Subba, and banking exams, featuring real-time WPM, accuracy %, word drills, full paragraphs, and a 10-finger hand guide.
               </p>
             </div>
-            <div className="bg-white border border-gray-200 rounded-xl p-4">
-              <div className="flex items-center gap-2 font-bold text-gray-900 text-sm mb-1">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                Hindi Inscript (SSC / UPPSC)
-              </div>
-              <p className="text-xs text-gray-600">
-                Official Mangal Inscript layout for SSC CGL, CHSL, UPPSC, UPSC, High Court & CPCT typing tests. Target 30+ WPM with 90%+ accuracy.
+            <div className="bg-gray-50 border border-gray-200 rounded-2xl p-5">
+              <h2 className="text-base font-bold text-gray-900 mb-2">
+                Hindi Typing Practice (हिंदी टाइपिंग) for SSC, UPPSC &amp; UPSC
+              </h2>
+              <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
+                Switch to <strong>Hindi</strong> above to practice <strong>Mangal Inscript</strong> typing for <strong>SSC CGL, CHSL, UPPSC, UPSC, High Court, and CPCT</strong> skill tests. Build speed from 15 to 40+ WPM with Easy, Medium, and Hard government exam passages and instant error tracking.
               </p>
             </div>
-            <div className="bg-white border border-gray-200 rounded-xl p-4">
-              <div className="flex items-center gap-2 font-bold text-gray-900 text-sm mb-1">
-                <Trophy className="w-4 h-4 text-amber-500" />
-                English Touch Typing
-              </div>
-              <p className="text-xs text-gray-600">
-                Build 35–50+ WPM in English for banking, civil service & office roles using the live finger placement guide.
-              </p>
+          </div>
+
+          {/* Exam Speed Benchmark Table */}
+          <div>
+            <h2 className="text-lg font-bold text-gray-900 mb-3">
+              Typing Speed Requirements for Nepal &amp; India Government Exams
+            </h2>
+            <div className="overflow-x-auto border border-gray-200 rounded-2xl">
+              <table className="w-full text-left text-xs sm:text-sm">
+                <thead className="bg-gray-50 text-gray-700 font-bold border-b border-gray-200">
+                  <tr>
+                    <th className="px-4 py-3">Exam / Organization</th>
+                    <th className="px-4 py-3">Language / Layout</th>
+                    <th className="px-4 py-3">Required Speed</th>
+                    <th className="px-4 py-3">Min Accuracy</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-100 bg-white">
+                  <tr><td className="px-4 py-2.5 font-semibold">Lok Sewa Aayog (Nepal)</td><td className="px-4 py-2.5">Nepali Unicode &amp; English</td><td className="px-4 py-2.5 font-bold text-blue-700">35 – 40 WPM</td><td className="px-4 py-2.5">90%+</td></tr>
+                  <tr><td className="px-4 py-2.5 font-semibold">NRB / RBB / NBL Banking (Nepal)</td><td className="px-4 py-2.5">Nepali &amp; English</td><td className="px-4 py-2.5 font-bold text-blue-700">30 – 35 WPM</td><td className="px-4 py-2.5">90%+</td></tr>
+                  <tr><td className="px-4 py-2.5 font-semibold">SSC CGL / CHSL (India)</td><td className="px-4 py-2.5">Hindi Inscript / English</td><td className="px-4 py-2.5 font-bold text-emerald-700">30 WPM (Hi) / 35 WPM (En)</td><td className="px-4 py-2.5">93% – 95%</td></tr>
+                  <tr><td className="px-4 py-2.5 font-semibold">UPPSC / UPSC / High Court (India)</td><td className="px-4 py-2.5">Hindi Mangal / English</td><td className="px-4 py-2.5 font-bold text-emerald-700">25 – 30 WPM (Hi) / 35 WPM (En)</td><td className="px-4 py-2.5">90%+</td></tr>
+                  <tr><td className="px-4 py-2.5 font-semibold">CPCT (Madhya Pradesh)</td><td className="px-4 py-2.5">Hindi Inscript &amp; English</td><td className="px-4 py-2.5 font-bold text-emerald-700">20+ WPM (Hi) / 30+ WPM (En)</td><td className="px-4 py-2.5">90%+</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* Home Row Keyboard Quick Reference */}
+          <div>
+            <h2 className="text-lg font-bold text-gray-900 mb-3">
+              Home Row Finger Placement Chart (Nepali Unicode, Hindi Inscript &amp; English)
+            </h2>
+            <div className="overflow-x-auto border border-gray-200 rounded-2xl">
+              <table className="w-full text-left text-xs sm:text-sm">
+                <thead className="bg-gray-50 text-gray-700 font-bold border-b border-gray-200">
+                  <tr>
+                    <th className="px-4 py-2.5">Finger</th>
+                    <th className="px-4 py-2.5">English Key</th>
+                    <th className="px-4 py-2.5">Nepali Unicode (नेपाली)</th>
+                    <th className="px-4 py-2.5">Hindi Inscript (हिंदी)</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-100 bg-white">
+                  <tr><td className="px-4 py-2 font-medium">Left Pinky</td><td className="px-4 py-2 font-mono font-bold">A</td><td className="px-4 py-2">ा (Shift: आ)</td><td className="px-4 py-2">ो (Shift: ओ)</td></tr>
+                  <tr><td className="px-4 py-2 font-medium">Left Ring</td><td className="px-4 py-2 font-mono font-bold">S</td><td className="px-4 py-2">स (Shift: श)</td><td className="px-4 py-2">े (Shift: ए)</td></tr>
+                  <tr><td className="px-4 py-2 font-medium">Left Middle</td><td className="px-4 py-2 font-mono font-bold">D</td><td className="px-4 py-2">द (Shift: ध)</td><td className="px-4 py-2">् (Shift: अ)</td></tr>
+                  <tr><td className="px-4 py-2 font-medium">Left Index</td><td className="px-4 py-2 font-mono font-bold">F / G</td><td className="px-4 py-2">् / ग (Shift: फ / घ)</td><td className="px-4 py-2">ि / ु (Shift: इ / उ)</td></tr>
+                  <tr><td className="px-4 py-2 font-medium">Right Index</td><td className="px-4 py-2 font-mono font-bold">H / J</td><td className="px-4 py-2">ह / ज (Shift: ङ / झ)</td><td className="px-4 py-2">प / र (Shift: फ / ऱ)</td></tr>
+                  <tr><td className="px-4 py-2 font-medium">Right Middle</td><td className="px-4 py-2 font-mono font-bold">K</td><td className="px-4 py-2">क (Shift: ख)</td><td className="px-4 py-2">क (Shift: ख)</td></tr>
+                  <tr><td className="px-4 py-2 font-medium">Right Ring</td><td className="px-4 py-2 font-mono font-bold">L</td><td className="px-4 py-2">ल (Shift: ळ)</td><td className="px-4 py-2">त (Shift: थ)</td></tr>
+                  <tr><td className="px-4 py-2 font-medium">Right Pinky</td><td className="px-4 py-2 font-mono font-bold">;</td><td className="px-4 py-2">ः (Shift: :)</td><td className="px-4 py-2">च (Shift: छ)</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* FAQs */}
+          <div>
+            <h2 className="text-lg font-bold text-gray-900 mb-3">Frequently Asked Questions</h2>
+            <div className="space-y-3">
+              {faqSchema.mainEntity.map(q => (
+                <div key={q.name} className="bg-white border border-gray-200 rounded-xl p-4">
+                  <h3 className="text-sm font-bold text-gray-900 mb-1">{q.name}</h3>
+                  <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">{q.acceptedAnswer.text}</p>
+                </div>
+              ))}
             </div>
           </div>
         </section>

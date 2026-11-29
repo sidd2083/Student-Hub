@@ -1097,14 +1097,28 @@ export default function GpaCalculator() {
 
         {/* GEO / AI-Search Direct Answer + Reference Guide */}
         <section className="mt-10 space-y-8 text-gray-700">
-          <div className="bg-gray-50 border border-gray-200 rounded-2xl p-5">
-            <div className="flex items-center gap-2 mb-2">
+          <div className="bg-gray-50 border border-gray-200 rounded-2xl p-5 space-y-3">
+            <div className="flex items-center gap-2">
               <Info className="w-4 h-4 text-blue-600" />
-              <h2 className="text-base font-bold text-gray-900">How NEB & SEE GPA Calculation Works in Nepal</h2>
+              <h2 className="text-base font-bold text-gray-900">How is GPA Calculated in Nepal for Class 10 (SEE), 11 &amp; 12 (NEB)?</h2>
             </div>
             <p className="text-sm leading-relaxed text-gray-600">
-              Under the Curriculum Development Centre (CDC) and National Examinations Board (NEB) Letter Grading Directive, every subject is evaluated separately in Theory and Practical/Internal assessments. Students must score at least <strong>35% in Theory</strong> and <strong>40% in Practical</strong> to pass each subject. The final GPA is the credit-hour weighted average of all subject grade points on a 4.00 scale.
+              In Nepal, the National Examinations Board (NEB) and Curriculum Development Centre (CDC) calculate GPA on a 4.00 scale using credit-hour weighted grade points. Each subject evaluates Theory and Practical/Internal marks separately, requiring at least <strong>35% in Theory</strong> and <strong>40% in Practical</strong> to pass. Most subjects carry 75 Theory + 25 Practical marks, while Computer Science and Hotel Management carry 50 Theory + 50 Practical marks.
             </p>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1 text-xs">
+              <div className="bg-white border border-gray-200 rounded-xl p-3">
+                <div className="font-bold text-gray-900 mb-0.5">Class 12 (NEB)</div>
+                <p className="text-gray-600">6 subjects (Science, Management, Humanities). Credit-hour weighted across 27 total credit hours.</p>
+              </div>
+              <div className="bg-white border border-gray-200 rounded-xl p-3">
+                <div className="font-bold text-gray-900 mb-0.5">Class 11 (NEB)</div>
+                <p className="text-gray-600">6 subjects including Biology (75+25) or Computer Science (50+50) and stream optionals.</p>
+              </div>
+              <div className="bg-white border border-gray-200 rounded-xl p-3">
+                <div className="font-bold text-gray-900 mb-0.5">Class 10 (SEE)</div>
+                <p className="text-gray-600">7 subjects: 5 compulsory + Optional I + Optional II (Computer Science = 50 Th + 50 Pr).</p>
+              </div>
+            </div>
           </div>
 
           {/* Official Grading Scale Table */}

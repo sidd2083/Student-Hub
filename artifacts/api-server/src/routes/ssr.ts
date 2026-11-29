@@ -114,6 +114,7 @@ interface MetaInput {
   keywords?:     string;
   ogType?:       string;
   structuredData?: string;
+  bodyHtml?:       string;
 }
 
 function injectMeta(html: string, m: MetaInput): string {
@@ -515,8 +516,8 @@ const STATIC_META: Record<string, StaticPageMeta> = {
     ogType: "website",
   },
   "/tools/nepali-typing": {
-    title: "Nepali Typing Practice Online Free — Typeshala Unicode & Lok Sewa Speed Test",
-    description: "Practice Nepali typing online free like Typeshala. Test your WPM & accuracy for Lok Sewa Aayog with live Devanagari keyboard, finger guide & paragraph drills.",
+    title: "नेपाली टाइपिंग अभ्यास — Free Nepali Typing Practice & Speed Test",
+    description: "Practice नेपाली टाइपिंग (Nepali Typing) online free like Typeshala. Test WPM & accuracy for Lok Sewa with live keyboard, hand guide & paragraph drills.",
     canonical: `${SITE_URL}/tools/nepali-typing`,
     keywords: "nepali typing practice, typeshala online, nepali typing test, lok sewa typing test, nepali unicode typing, hindi typing practice, uppsc typing practice, upsc typing practice",
     ogType: "website",
@@ -567,8 +568,8 @@ const STATIC_META: Record<string, StaticPageMeta> = {
     ogType: "website",
   },
   "/tools/hindi-typing": {
-    title: "Hindi Typing Practice Online Free — SSC, UPPSC, UPSC & CPCT Mangal Inscript",
-    description: "Practice Hindi typing online free (Mangal Inscript) for SSC CGL, CHSL, UPPSC, UPSC, High Court & CPCT exams. Live WPM, accuracy %, real keyboard & finger guide.",
+    title: "Hindi Typing Practice Online Free (हिंदी टाइपिंग) — SSC, UPPSC & UPSC",
+    description: "Free Hindi typing practice (हिंदी टाइपिंग अभ्यास) on Mangal Inscript for SSC CGL, CHSL, UPPSC, UPSC & CPCT. Live keyboard, finger guide, WPM & accuracy stats.",
     canonical: `${SITE_URL}/tools/hindi-typing`,
     keywords: "hindi typing practice, uppsc typing practice, upsc typing practice, ssc typing test, mangal inscript hindi typing, cpct hindi typing test, hindi typing speed test online",
     ogType: "website",
@@ -786,6 +787,33 @@ const STATIC_META: Record<string, StaticPageMeta> = {
 };
 
 // Register SSR handler for every static page
+function buildTypingBodyHtml(mode: "nepali" | "hindi" | "english"): string {
+  const h1 =
+    mode === "hindi"
+      ? "Hindi Typing Practice Online Free (हिंदी टाइपिंग अभ्यास) — SSC, UPPSC &amp; UPSC"
+      : mode === "english"
+        ? "English Typing Practice Online Free — Lok Sewa, SSC &amp; Banking WPM Test"
+        : "Nepali Typing Practice Online Free (नेपाली टाइपिंग अभ्यास) — Typeshala &amp; Lok Sewa";
+
+  return `<main style="max-width:880px;margin:0 auto;padding:24px 16px;font-family:system-ui,sans-serif">
+  <h1>${h1}</h1>
+  <p>Practice Nepali Unicode (नेपाली टाइपिंग), Hindi Mangal Inscript (हिंदी टाइपिंग), and English typing online free with live WPM, accuracy %, word drills, full paragraphs, physical keyboard display, and 10-finger hand guide.</p>
+  <h2>Nepali Typing Practice (नेपाली टाइपिंग अभ्यास) for Lok Sewa Aayog</h2>
+  <p>Master Nepali typing online like classic Typeshala. Prepare for Lok Sewa Aayog, Kharidar, Nayab Subba, and Computer Operator exams with a 35+ WPM and 90%+ accuracy benchmark.</p>
+  <h2>Hindi Typing Practice (हिंदी टाइपिंग) for SSC, UPPSC, UPSC &amp; CPCT</h2>
+  <p>Practice official Mangal Inscript Hindi typing for SSC CGL, CHSL, UPPSC, UPSC, High Court, and CPCT skill tests. Switch between Easy, Medium, and Hard passages with 1 to 10 minute timers.</p>
+  <h2>Typing Speed Requirements (Nepal &amp; India)</h2>
+  <table>
+    <thead><tr><th>Exam</th><th>Language</th><th>Speed</th><th>Accuracy</th></tr></thead>
+    <tbody>
+      <tr><td>Lok Sewa Aayog (Nepal)</td><td>Nepali Unicode &amp; English</td><td>35–40 WPM</td><td>90%+</td></tr>
+      <tr><td>SSC CGL / CHSL (India)</td><td>Hindi Inscript / English</td><td>30 WPM (Hi) / 35 WPM (En)</td><td>93%–95%</td></tr>
+      <tr><td>UPPSC / UPSC / High Court</td><td>Hindi Mangal / English</td><td>25–30 WPM (Hi) / 35 WPM (En)</td><td>90%+</td></tr>
+    </tbody>
+  </table>
+</main>`;
+}
+
 const COUNTRY_DYNAMIC_TYPING_PATHS = new Set([
   "/tools/nepali-typing",
   "/nepali-typing",
@@ -812,11 +840,20 @@ for (const [path, meta] of Object.entries(STATIC_META)) {
           description = "Boost your English typing speed for SSC CGL, CHSL, UPPSC, UPSC & banking exams. Practice word drills or full paragraphs with real keyboard & hand guide.";
           keywords = "english typing practice, ssc typing test, uppsc typing practice, upsc typing practice, cpct english typing, wpm speed test india";
         } else {
-          title = "Hindi & English Typing Practice Online Free — SSC, UPPSC, UPSC & CPCT Speed Test";
-          description = "Practice Hindi (Mangal Inscript) & English typing online free for SSC CGL, CHSL, UPPSC, UPSC & CPCT exams. Live WPM, accuracy %, real keyboard & finger guide.";
+          title = "हिंदी टाइपिंग अभ्यास — Free Hindi & English Typing Practice (SSC/UPPSC)";
+          description = "Practice हिंदी टाइपिंग (Hindi Typing) & English typing online free for SSC, UPPSC, UPSC & CPCT. Live Mangal Inscript keyboard, hand guide, WPM & accuracy test.";
           keywords = "hindi typing practice, uppsc typing practice, upsc typing practice, ssc typing test, mangal inscript typing, typing practice online india";
         }
       }
+    }
+
+    let bodyHtml: string | undefined;
+    if (path === "/tools/hindi-typing" || path === "/hindi-typing") {
+      bodyHtml = buildTypingBodyHtml("hindi");
+    } else if (path === "/tools/english-typing" || path === "/english-typing") {
+      bodyHtml = buildTypingBodyHtml("english");
+    } else if (COUNTRY_DYNAMIC_TYPING_PATHS.has(path)) {
+      bodyHtml = buildTypingBodyHtml(country === "IN" ? "hindi" : "nepali");
     }
 
     const html = injectMeta(tpl, {
@@ -826,6 +863,7 @@ for (const [path, meta] of Object.entries(STATIC_META)) {
       keywords,
       ogType:          meta.ogType,
       structuredData:  meta.structuredData ? JSON.stringify(meta.structuredData) : undefined,
+      bodyHtml,
     });
     res.setHeader("Content-Type", "text/html; charset=utf-8");
     res.setHeader("Cache-Control", COUNTRY_DYNAMIC_TYPING_PATHS.has(path)
