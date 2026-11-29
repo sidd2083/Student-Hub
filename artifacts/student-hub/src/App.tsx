@@ -47,6 +47,7 @@ const Tools               = lazy(() => import("@/pages/Tools"));
 const GpaCalculator       = lazy(() => import("@/pages/GpaCalculator"));
 const AttendanceCalculator = lazy(() => import("@/pages/AttendanceCalculator"));
 const NepaliTyping        = lazy(() => import("@/pages/NepaliTyping"));
+const HindiTyping         = lazy(() => import("@/pages/HindiTyping"));
 const EnglishTyping       = lazy(() => import("@/pages/EnglishTyping"));
 const Badges              = lazy(() => import("@/pages/Badges"));
 const PartnerCreators     = lazy(() => import("@/pages/PartnerCreators"));
@@ -158,6 +159,8 @@ function AppRoutes() {
         <Route path="/tools/attendance-calculator" component={AttendanceCalculator} />
         <Route path="/tools/nepali-typing"         component={NepaliTyping} />
         <Route path="/nepali-typing"               component={NepaliTyping} />
+        <Route path="/tools/hindi-typing"          component={HindiTyping} />
+        <Route path="/hindi-typing"                component={HindiTyping} />
         <Route path="/tools/english-typing"        component={EnglishTyping} />
         <Route path="/english-typing"              component={EnglishTyping} />
         <Route path="/typing-practice"             component={NepaliTyping} />

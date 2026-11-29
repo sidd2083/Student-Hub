@@ -14,8 +14,6 @@ const PROJECT_ID  = "studenthub-6bcc5";
 const ROUTES = [
   { url: "/tools/gpa-calculator",        outDir: "tools/gpa-calculator" },
   { url: "/tools/attendance-calculator", outDir: "tools/attendance-calculator" },
-  { url: "/tools/nepali-typing",         outDir: "tools/nepali-typing" },
-  { url: "/tools/english-typing",        outDir: "tools/english-typing" },
   { url: "/tools",                        outDir: "tools" },
   { url: "/about",                        outDir: "about" },
   { url: "/contact",                      outDir: "contact" },
@@ -119,7 +117,7 @@ function injectMeta(html, { title, description, canonical, keywords, ogType, str
     `<meta name="twitter:title" content="${t}" />`,
     `<meta name="twitter:description" content="${d}" />`,
     `<meta name="twitter:image" content="${img}" />`,
-    structuredData ? `<script type="application/ld+json">${structuredData}</script>` : "",
+    ...(structuredData ? structuredData.split("\n").filter(Boolean).map(ld => `<script type="application/ld+json">${ld}</script>`) : []),
   ].filter(Boolean).join("\n    ");
 
   return result.replace("</head>", `    ${tags}\n  </head>`);
@@ -440,6 +438,8 @@ function extractFromAppHtml(appHtml) {
   const kwMatch = appHtml.match(/<meta[^>]*name=["']keywords["'][^>]*content=["']([^"']+)["'][^>]*\/?>/i);
   const keywords = kwMatch ? kwMatch[1] : null;
 
+  const ldJsonMatches = [...appHtml.matchAll(/<script[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)].map(m => m[1]);
+
   // Body: strip all head-related inline tags so they don't double up in <div id="root">
   const bodyHtml = appHtml
     .replace(/<title[^>]*>[\s\S]*?<\/title>/gi, "")
@@ -449,7 +449,7 @@ function extractFromAppHtml(appHtml) {
     .replace(/<script[^>]*type=["']application\/ld\+json["'][^>]*>[\s\S]*?<\/script>/gi, "")
     .trim();
 
-  return { title, canonical, description, keywords, bodyHtml };
+  return { title, canonical, description, keywords, ldJsonMatches, bodyHtml };
 }
 
 async function prerenderStaticRoutes(template) {
@@ -470,7 +470,7 @@ async function prerenderStaticRoutes(template) {
         const result = await render(url);
         if (!result) { skipped++; continue; }
 
-        const { title, canonical, description, keywords, bodyHtml } =
+        const { title, canonical, description, keywords, ldJsonMatches, bodyHtml } =
           extractFromAppHtml(result.appHtml);
 
         // injectMeta() strips all homepage-level OG/Twitter/canonical from the
@@ -481,6 +481,7 @@ async function prerenderStaticRoutes(template) {
           canonical:   canonical   || `${SITE_URL}${url}`,
           keywords,
           ogType: "website",
+          structuredData: ldJsonMatches?.length ? ldJsonMatches.join("\n") : undefined,
         });
 
         // Inject the SSR body (clean — head-related inline tags stripped above)

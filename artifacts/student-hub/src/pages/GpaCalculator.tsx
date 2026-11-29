@@ -1,497 +1,450 @@
 import { useState, useMemo } from "react";
 import { Helmet } from "react-helmet-async";
 import { Link } from "wouter";
-import { Calculator, ChevronDown, Info, CheckCircle, Percent, Award, BookOpen, HelpCircle } from "lucide-react";
+import {
+  Calculator,
+  ChevronDown,
+  Info,
+  CheckCircle,
+  Percent,
+  Award,
+  BookOpen,
+  HelpCircle,
+  RotateCcw,
+  Sparkles,
+} from "lucide-react";
 
-// ── Grade point scale (NEB & SEE Official Scale - Letter Grading Directive 2078) ────────
-const THEORY_GRADES = [
-  { label: "A+  (90–100%  /  67.5–75)",  value: 4.0 },
-  { label: "A   (80–89%   /  60–67.5)",  value: 3.6 },
-  { label: "B+  (70–79%   /  52.5–60)",  value: 3.2 },
-  { label: "B   (60–69%   /  45–52.5)",  value: 2.8 },
-  { label: "C+  (50–59%   /  37.5–45)",  value: 2.4 },
-  { label: "C   (40–49%   /  30–37.5)",  value: 2.0 },
-  { label: "D   (35–39%   /  26.25–30)", value: 1.6 },
-  { label: "NG  (Below 35% / Non-Graded)", value: 0.0 },
-];
+// ── Types & Constants ─────────────────────────────────────────────────────────
+type GradeLevel = 10 | 11 | 12;
+type StreamType = "science" | "management" | "humanities";
+type InputMode = "marks" | "grade";
 
-const PRACTICAL_GRADES = [
-  { label: "A+  (22.5–25)",  value: 4.0 },
-  { label: "A   (20–22.5)",  value: 3.6 },
-  { label: "B+  (17.5–20)",  value: 3.2 },
-  { label: "B   (15–17.5)",  value: 2.8 },
-  { label: "C+  (12.5–15)",  value: 2.4 },
-  { label: "C   (10–12.5)",  value: 2.0 },
-  { label: "D   (8.75–10)",  value: 1.6 },
-  { label: "NG  (Below 8.75)", value: 0.0 },
-];
-
-// Computer Science — Science stream: Theory 50 marks + Practical 50 marks
-const CS50_GRADES = [
-  { label: "A+  (90–100%  /  45–50)",   value: 4.0 },
-  { label: "A   (80–89%   /  40–45)",   value: 3.6 },
-  { label: "B+  (70–79%   /  35–40)",   value: 3.2 },
-  { label: "B   (60–69%   /  30–35)",   value: 2.8 },
-  { label: "C+  (50–59%   /  25–30)",   value: 2.4 },
-  { label: "C   (40–49%   /  20–25)",   value: 2.0 },
-  { label: "D   (35–39%   /  17.5–20)", value: 1.6 },
-  { label: "NG  (Below 35%)",            value: 0.0 },
-];
-
-// ── NEB & SEE subject optionals ───────────────────────────────────────────────
-const MANAGEMENT_OPTIONALS = [
-  { value: "accountancy",  label: "Accountancy" },
-  { value: "economics",    label: "Economics" },
-  { value: "business",     label: "Business Studies" },
-  { value: "computer",     label: "Computer Science" },
-  { value: "tourism",      label: "Tourism & Mountaineering" },
-  { value: "businessMath", label: "Business Mathematics" },
-  { value: "hotel",        label: "Hotel Management" },
-];
-
-const SEE_OPTIONAL_I = [
-  { value: "optMath",   label: "Optional Mathematics" },
-  { value: "economics", label: "Economics" },
-  { value: "geography", label: "Geography" },
-  { value: "history",   label: "History" },
-  { value: "computer",  label: "Computer Science" },
-];
-
-const SEE_OPTIONAL_II = [
-  { value: "accountancy", label: "Accountancy / Office Management" },
-  { value: "computer",    label: "Computer Science" },
-  { value: "health",      label: "Health & Physical Education" },
-  { value: "agriculture", label: "Agriculture" },
-  { value: "education",   label: "Education" },
-  { value: "journalism",  label: "Journalism" },
-];
-
-type GradeInput = { theory: number | null; practical: number | null };
-const EMPTY: GradeInput = { theory: null, practical: null };
-
-function subjectGpa(g: GradeInput): number | null {
-  if (g.theory === null || g.practical === null) return null;
-  return (g.theory * 75 + g.practical * 25) / 100;
-}
-
-function subjectGpaCS(g: GradeInput): number | null {
-  if (g.theory === null || g.practical === null) return null;
-  return (g.theory * 50 + g.practical * 50) / 100;
-}
-
-function gpaBadge(gpa: number): { letter: string; label: string; color: string; bg: string; division: string } {
-  if (gpa >= 3.6) return { letter: "A+", label: "Outstanding",  color: "text-emerald-700", bg: "bg-emerald-50 border-emerald-200", division: "Distinction (विशिष्ट श्रेणी)" };
-  if (gpa >= 3.2) return { letter: "A",  label: "Excellent",    color: "text-green-700",   bg: "bg-green-50 border-green-200",   division: "First Division (प्रथम श्रेणी)" };
-  if (gpa >= 2.8) return { letter: "B+", label: "Very Good",    color: "text-blue-700",    bg: "bg-blue-50 border-blue-200",     division: "First Division (प्रथम श्रेणी)" };
-  if (gpa >= 2.4) return { letter: "B",  label: "Good",         color: "text-indigo-700",  bg: "bg-indigo-50 border-indigo-200", division: "Second Division (द्वितीय श्रेणी)" };
-  if (gpa >= 2.0) return { letter: "C+", label: "Satisfactory", color: "text-yellow-700",  bg: "bg-yellow-50 border-yellow-200", division: "Second Division (द्वितीय श्रेणी)" };
-  if (gpa >= 1.6) return { letter: "C",  label: "Acceptable",   color: "text-orange-700",  bg: "bg-orange-50 border-orange-200", division: "Pass / Third Division" };
-  return              { letter: "NG", label: "Non-Graded",   color: "text-red-700",     bg: "bg-red-50 border-red-200",       division: "Non-Graded (अनुत्तीर्ण)" };
-}
-
-function GradeSelect({
-  label, sublabel, grades, value, onChange, placeholder = "Select grade",
-}: {
-  label: string; sublabel: string; grades: typeof THEORY_GRADES;
-  value: number | null; onChange: (v: number | null) => void; placeholder?: string;
-}) {
-  return (
-    <div className="flex-1 min-w-0">
-      <div className="text-xs font-semibold text-gray-500 mb-1">{label} <span className="font-normal text-gray-400">({sublabel})</span></div>
-      <div className="relative">
-        <select
-          value={value ?? ""}
-          onChange={e => onChange(e.target.value === "" ? null : parseFloat(e.target.value))}
-          className="w-full appearance-none pl-3 pr-8 py-2 bg-gray-50 border border-gray-200 rounded-xl text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer"
-        >
-          <option value="">{placeholder}</option>
-          {grades.map(g => (
-            <option key={g.label} value={g.value}>{g.label}</option>
-          ))}
-        </select>
-        <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400 pointer-events-none" />
-      </div>
-    </div>
-  );
-}
-
-function SubjectCard({
-  name, value, onChange, theoryLabel = "Theory", practicalLabel = "Practical / Internal",
-}: {
-  name: string; value: GradeInput; onChange: (v: GradeInput) => void;
-  theoryLabel?: string; practicalLabel?: string;
-}) {
-  const gpa = subjectGpa(value);
-  const badge = gpa !== null ? gpaBadge(gpa) : null;
-  return (
-    <div className={`rounded-xl border p-4 transition-all ${badge ? badge.bg : "bg-white border-gray-100"}`}>
-      <div className="flex items-center justify-between mb-3">
-        <span className="text-sm font-semibold text-gray-800">{name}</span>
-        {badge && (
-          <span className={`text-xs font-bold px-2.5 py-0.5 rounded-full border ${badge.color} ${badge.bg}`}>
-            {badge.letter} · {gpa!.toFixed(2)}
-          </span>
-        )}
-      </div>
-      <div className="flex gap-3">
-        <GradeSelect
-          label={theoryLabel} sublabel="75 marks"
-          grades={THEORY_GRADES}
-          value={value.theory}
-          onChange={t => onChange({ ...value, theory: t })}
-        />
-        <GradeSelect
-          label={practicalLabel} sublabel="25 marks"
-          grades={PRACTICAL_GRADES}
-          value={value.practical}
-          onChange={p => onChange({ ...value, practical: p })}
-        />
-      </div>
-    </div>
-  );
-}
-
-// ── SCIENCE STREAM (Grade 11 & 12) ───────────────────────────────────────────
-type ScienceState = {
-  english: GradeInput; nepali: GradeInput; physics: GradeInput;
-  chemistry: GradeInput; math: GradeInput;
-  optional: "computer" | "biology";
-  optionalGrade: GradeInput;
+type SubjectEntry = {
+  id: string;
+  name: string;
+  creditHours: number;
+  maxTheory: number;
+  maxPractical: number;
+  theoryMarks: string;
+  practicalMarks: string;
+  theoryGP: number | null;
+  practicalGP: number | null;
 };
-const initScience = (): ScienceState => ({
-  english: EMPTY, nepali: EMPTY, physics: EMPTY,
-  chemistry: EMPTY, math: EMPTY,
-  optional: "biology", optionalGrade: EMPTY,
-});
 
-function ScienceCalculator() {
-  const [s, setS] = useState<ScienceState>(initScience);
+type OptionalOption = {
+  value: string;
+  label: string;
+  maxTheory: number;
+  maxPractical: number;
+  creditHours: number;
+};
 
-  const subjectResults = useMemo(() => [
-    { name: "English",  gpa: subjectGpa(s.english)  },
-    { name: "Nepali",   gpa: subjectGpa(s.nepali)   },
-    { name: "Physics",  gpa: subjectGpa(s.physics)  },
-    { name: "Chemistry",gpa: subjectGpa(s.chemistry)},
-    { name: "Mathematics", gpa: subjectGpa(s.math)  },
-    { name: s.optional === "biology" ? "Biology" : "Computer Science",
-      gpa: s.optional === "computer" ? subjectGpaCS(s.optionalGrade) : subjectGpa(s.optionalGrade) },
-  ], [s]);
+// Official NEB / CDC Letter Grading Directive 2078/2080 Scale
+const GRADE_BANDS = [
+  { grade: "A+", gp: 4.0, minPct: 90, maxPct: 100, desc: "Outstanding" },
+  { grade: "A",  gp: 3.6, minPct: 80, maxPct: 89.99, desc: "Excellent" },
+  { grade: "B+", gp: 3.2, minPct: 70, maxPct: 79.99, desc: "Very Good" },
+  { grade: "B",  gp: 2.8, minPct: 60, maxPct: 69.99, desc: "Good" },
+  { grade: "C+", gp: 2.4, minPct: 50, maxPct: 59.99, desc: "Satisfactory" },
+  { grade: "C",  gp: 2.0, minPct: 40, maxPct: 49.99, desc: "Acceptable" },
+  { grade: "D",  gp: 1.6, minPct: 35, maxPct: 39.99, desc: "Basic" },
+  { grade: "NG", gp: 0.0, minPct: 0,  maxPct: 34.99, desc: "Non-Graded" },
+];
 
-  const result = useMemo(() => {
-    const filled = subjectResults.filter(r => r.gpa !== null);
-    if (filled.length === 0) return null;
-    const total = filled.reduce((a, r) => a + r.gpa!, 0);
-    return { gpa: total / filled.length, filled: filled.length, total: 6 };
-  }, [subjectResults]);
-
-  return (
-    <div className="space-y-3">
-      <SubjectCard name="English"   value={s.english}   onChange={v => setS(p => ({ ...p, english: v }))} />
-      <SubjectCard name="Nepali"    value={s.nepali}    onChange={v => setS(p => ({ ...p, nepali: v }))}  theoryLabel="Theory" practicalLabel="Internal" />
-      <SubjectCard name="Physics"   value={s.physics}   onChange={v => setS(p => ({ ...p, physics: v }))} />
-      <SubjectCard name="Chemistry" value={s.chemistry} onChange={v => setS(p => ({ ...p, chemistry: v }))} />
-      <SubjectCard name="Mathematics" value={s.math}    onChange={v => setS(p => ({ ...p, math: v }))} theoryLabel="Theory" practicalLabel="Internal" />
-
-      {/* Optional subject */}
-      <div className="rounded-xl border border-gray-100 bg-white p-4">
-        <div className="flex items-center justify-between mb-3">
-          <span className="text-sm font-semibold text-gray-800">Optional Subject</span>
-          <div className="flex gap-2">
-            {(["biology", "computer"] as const).map(opt => (
-              <button
-                key={opt}
-                onClick={() => setS(p => ({ ...p, optional: opt, optionalGrade: EMPTY }))}
-                className={`text-xs px-3 py-1.5 rounded-lg font-medium transition-all ${
-                  s.optional === opt ? "bg-blue-500 text-white" : "bg-gray-100 text-gray-600 hover:bg-gray-200"
-                }`}
-              >
-                {opt === "biology" ? "Biology" : "Computer Science"}
-              </button>
-            ))}
-          </div>
-        </div>
-        {s.optional === "computer" && (
-          <div className="text-xs text-amber-700 bg-amber-50 border border-amber-100 rounded-lg px-3 py-1.5 mb-3">
-            Computer Science (NEB Science): Theory <strong>50 marks</strong> + Practical <strong>50 marks</strong> · GPA = (Theory GP × 50 + Practical GP × 50) ÷ 100
-          </div>
-        )}
-        {s.optional === "computer" ? (
-          <div className="flex gap-3">
-            <GradeSelect label="Theory" sublabel="50 marks" grades={CS50_GRADES}
-              value={s.optionalGrade.theory} onChange={t => setS(p => ({ ...p, optionalGrade: { ...p.optionalGrade, theory: t } }))} />
-            <GradeSelect label="Practical" sublabel="50 marks" grades={CS50_GRADES}
-              value={s.optionalGrade.practical} onChange={pr => setS(p => ({ ...p, optionalGrade: { ...p.optionalGrade, practical: pr } }))} />
-          </div>
-        ) : (
-          <div className="flex gap-3">
-            <GradeSelect label="Theory" sublabel="75 marks" grades={THEORY_GRADES}
-              value={s.optionalGrade.theory} onChange={t => setS(p => ({ ...p, optionalGrade: { ...p.optionalGrade, theory: t } }))} />
-            <GradeSelect label="Practical" sublabel="25 marks" grades={PRACTICAL_GRADES}
-              value={s.optionalGrade.practical} onChange={pr => setS(p => ({ ...p, optionalGrade: { ...p.optionalGrade, practical: pr } }))} />
-          </div>
-        )}
-      </div>
-
-      <ResultPanel result={result} subjectResults={subjectResults} />
-    </div>
-  );
+function gradeOptionsFor(maxMarks: number, isPractical = false) {
+  return GRADE_BANDS.filter(b => !(isPractical && b.grade === "D")).map(b => {
+    if (b.grade === "NG") {
+      const cutoff = isPractical ? +(maxMarks * 0.4).toFixed(2) : +(maxMarks * 0.35).toFixed(2);
+      return {
+        value: b.gp,
+        label: `NG  (Below ${cutoff}/${maxMarks})`,
+      };
+    }
+    const low = +((b.minPct / 100) * maxMarks).toFixed(2);
+    const high = +((b.grade === "A+" ? 1 : (b.minPct + 10) / 100) * maxMarks).toFixed(2);
+    return {
+      value: b.gp,
+      label: `${b.grade.padEnd(2, " ")} (${low}–${high} / ${maxMarks})`,
+    };
+  });
 }
 
-// ── MANAGEMENT STREAM (Grade 11 & 12) ─────────────────────────────────────────
-type MgmtOptional = { subject: string; grade: GradeInput };
-type MgmtState = {
-  english: GradeInput; nepali: GradeInput;
-  mathSocialChoice: "math" | "social"; mathSocial: GradeInput;
-  optionals: [MgmtOptional, MgmtOptional, MgmtOptional];
-};
-const initMgmt = (): MgmtState => ({
-  english: EMPTY, nepali: EMPTY,
-  mathSocialChoice: "math", mathSocial: EMPTY,
-  optionals: [
-    { subject: "", grade: EMPTY },
-    { subject: "", grade: EMPTY },
-    { subject: "", grade: EMPTY },
-  ],
-});
+function marksToGP(obtained: number, max: number, isPractical: boolean): number {
+  if (isNaN(obtained) || obtained < 0 || max <= 0) return 0;
+  const pct = (Math.min(obtained, max) / max) * 100;
+  if (isPractical && pct < 40) return 0.0; // NEB requires 40% min in practical
+  if (!isPractical && pct < 35) return 0.0; // NEB requires 35% min in theory
+  if (pct >= 90) return 4.0;
+  if (pct >= 80) return 3.6;
+  if (pct >= 70) return 3.2;
+  if (pct >= 60) return 2.8;
+  if (pct >= 50) return 2.4;
+  if (pct >= 40) return 2.0;
+  if (pct >= 35) return 1.6;
+  return 0.0;
+}
 
-function ManagementCalculator() {
-  const [s, setS] = useState<MgmtState>(initMgmt);
+function gpToBadge(gp: number): {
+  letter: string;
+  label: string;
+  color: string;
+  bg: string;
+  division: string;
+} {
+  if (gp >= 3.6) return { letter: "A+", label: "Outstanding",  color: "text-emerald-700", bg: "bg-emerald-50 border-emerald-200", division: "Distinction" };
+  if (gp >= 3.2) return { letter: "A",  label: "Excellent",    color: "text-green-700",   bg: "bg-green-50 border-green-200",   division: "First Division" };
+  if (gp >= 2.8) return { letter: "B+", label: "Very Good",    color: "text-blue-700",    bg: "bg-blue-50 border-blue-200",     division: "First Division" };
+  if (gp >= 2.4) return { letter: "B",  label: "Good",         color: "text-indigo-700",  bg: "bg-indigo-50 border-indigo-200", division: "Second Division" };
+  if (gp >= 2.0) return { letter: "C+", label: "Satisfactory", color: "text-yellow-700",  bg: "bg-yellow-50 border-yellow-200", division: "Second Division" };
+  if (gp >= 1.6) return { letter: "C",  label: "Acceptable",   color: "text-orange-700",  bg: "bg-orange-50 border-orange-200", division: "Third Division / Pass" };
+  if (gp > 0)    return { letter: "D",  label: "Basic",        color: "text-amber-700",   bg: "bg-amber-50 border-amber-200",   division: "Basic Pass" };
+  return                { letter: "NG", label: "Non-Graded",   color: "text-red-700",     bg: "bg-red-50 border-red-200",       division: "Non-Graded (Fail)" };
+}
 
-  function updateOptional(idx: number, patch: Partial<MgmtOptional>) {
-    setS(prev => {
-      const next = [...prev.optionals] as MgmtState["optionals"];
-      next[idx] = { ...next[idx], ...patch };
-      if (patch.subject !== undefined) next[idx].grade = EMPTY;
-      return { ...prev, optionals: next };
-    });
+function computeSubjectResult(sub: SubjectEntry, mode: InputMode): {
+  gpa: number | null;
+  theoryGP: number | null;
+  practicalGP: number | null;
+  isNG: boolean;
+} {
+  let tGP: number | null = null;
+  let pGP: number | null = null;
+
+  if (mode === "marks") {
+    const tNum = sub.theoryMarks.trim() === "" ? null : parseFloat(sub.theoryMarks);
+    const pNum = sub.practicalMarks.trim() === "" ? null : parseFloat(sub.practicalMarks);
+    if (tNum === null || pNum === null || isNaN(tNum) || isNaN(pNum)) {
+      return { gpa: null, theoryGP: null, practicalGP: null, isNG: false };
+    }
+    tGP = marksToGP(tNum, sub.maxTheory, false);
+    pGP = marksToGP(pNum, sub.maxPractical, true);
+  } else {
+    if (sub.theoryGP === null || sub.practicalGP === null) {
+      return { gpa: null, theoryGP: null, practicalGP: null, isNG: false };
+    }
+    tGP = sub.theoryGP;
+    pGP = sub.practicalGP;
   }
 
-  const usedSubjects = s.optionals.map(o => o.subject).filter(Boolean);
+  // If either theory or practical is NG (0.0), the subject fails (NG) per NEB rules
+  if (tGP === 0 || pGP === 0) {
+    return { gpa: 0.0, theoryGP: tGP, practicalGP: pGP, isNG: true };
+  }
 
-  const subjectResults = useMemo(() => {
-    const rows = [
-      { name: "English", gpa: subjectGpa(s.english) },
-      { name: "Nepali",  gpa: subjectGpa(s.nepali)  },
-      { name: s.mathSocialChoice === "math" ? "Mathematics" : "Social Studies & Life Skills", gpa: subjectGpa(s.mathSocial) },
-      ...s.optionals.map(o => ({
-        name: MANAGEMENT_OPTIONALS.find(m => m.value === o.subject)?.label ?? (o.subject ? o.subject : ""),
-        gpa:  o.subject ? subjectGpa(o.grade) : null,
-      })).filter(r => r.name),
-    ];
-    return rows;
-  }, [s]);
+  const totalMax = sub.maxTheory + sub.maxPractical;
+  const weightedGpa = (tGP * sub.maxTheory + pGP * sub.maxPractical) / totalMax;
+  return { gpa: weightedGpa, theoryGP: tGP, practicalGP: pGP, isNG: false };
+}
 
-  const result = useMemo(() => {
-    const filled = subjectResults.filter(r => r.gpa !== null);
-    if (filled.length === 0) return null;
-    return { gpa: filled.reduce((a, r) => a + r.gpa!, 0) / filled.length, filled: filled.length, total: 6 };
-  }, [subjectResults]);
+// ── Subject Definitions ───────────────────────────────────────────────────────
+const MANAGEMENT_OPTIONALS: OptionalOption[] = [
+  { value: "accountancy",  label: "Accountancy",               maxTheory: 75, maxPractical: 25, creditHours: 5 },
+  { value: "economics",    label: "Economics",                 maxTheory: 75, maxPractical: 25, creditHours: 5 },
+  { value: "business",     label: "Business Studies",          maxTheory: 75, maxPractical: 25, creditHours: 5 },
+  { value: "computer",     label: "Computer Science (50+50)",  maxTheory: 50, maxPractical: 50, creditHours: 5 },
+  { value: "hotel",        label: "Hotel Management (50+50)",  maxTheory: 50, maxPractical: 50, creditHours: 5 },
+  { value: "businessMath", label: "Business Mathematics",      maxTheory: 75, maxPractical: 25, creditHours: 5 },
+  { value: "marketing",    label: "Marketing",                 maxTheory: 75, maxPractical: 25, creditHours: 5 },
+  { value: "finance",      label: "Finance",                   maxTheory: 75, maxPractical: 25, creditHours: 5 },
+  { value: "tourism",      label: "Tourism & Mountaineering",  maxTheory: 75, maxPractical: 25, creditHours: 5 },
+];
+
+const HUMANITIES_OPTIONALS: OptionalOption[] = [
+  { value: "sociology",    label: "Sociology",                 maxTheory: 75, maxPractical: 25, creditHours: 5 },
+  { value: "economics",    label: "Economics",                 maxTheory: 75, maxPractical: 25, creditHours: 5 },
+  { value: "psychology",   label: "Psychology",                maxTheory: 75, maxPractical: 25, creditHours: 5 },
+  { value: "masscomm",     label: "Mass Communication",        maxTheory: 75, maxPractical: 25, creditHours: 5 },
+  { value: "rural",        label: "Rural Development",         maxTheory: 75, maxPractical: 25, creditHours: 5 },
+  { value: "population",   label: "Population Studies",        maxTheory: 75, maxPractical: 25, creditHours: 5 },
+  { value: "majorEnglish", label: "Major English",             maxTheory: 75, maxPractical: 25, creditHours: 5 },
+  { value: "majorNepali",  label: "Major Nepali",              maxTheory: 75, maxPractical: 25, creditHours: 5 },
+];
+
+const SEE_OPT_I: OptionalOption[] = [
+  { value: "optMath",   label: "Optional Mathematics",    maxTheory: 75, maxPractical: 25, creditHours: 4 },
+  { value: "computer",  label: "Computer Science (50+50)", maxTheory: 50, maxPractical: 50, creditHours: 4 },
+  { value: "economics", label: "Economics",               maxTheory: 75, maxPractical: 25, creditHours: 4 },
+  { value: "geography", label: "Geography",               maxTheory: 75, maxPractical: 25, creditHours: 4 },
+  { value: "history",   label: "History",                 maxTheory: 75, maxPractical: 25, creditHours: 4 },
+  { value: "account",   label: "Accountancy",             maxTheory: 75, maxPractical: 25, creditHours: 4 },
+];
+
+const SEE_OPT_II: OptionalOption[] = [
+  { value: "computer",    label: "Computer Science (50+50)",       maxTheory: 50, maxPractical: 50, creditHours: 4 },
+  { value: "accountancy", label: "Accountancy & Office Practice",  maxTheory: 75, maxPractical: 25, creditHours: 4 },
+  { value: "health",      label: "Health & Physical Education",    maxTheory: 75, maxPractical: 25, creditHours: 4 },
+  { value: "economics",   label: "Economics",                      maxTheory: 75, maxPractical: 25, creditHours: 4 },
+  { value: "agriculture", label: "Agriculture",                    maxTheory: 75, maxPractical: 25, creditHours: 4 },
+  { value: "education",   label: "Education",                      maxTheory: 75, maxPractical: 25, creditHours: 4 },
+  { value: "journalism",  label: "Journalism",                     maxTheory: 75, maxPractical: 25, creditHours: 4 },
+];
+
+function makeSubject(
+  id: string,
+  name: string,
+  creditHours: number,
+  maxTheory = 75,
+  maxPractical = 25,
+): SubjectEntry {
+  return {
+    id,
+    name,
+    creditHours,
+    maxTheory,
+    maxPractical,
+    theoryMarks: "",
+    practicalMarks: "",
+    theoryGP: null,
+    practicalGP: null,
+  };
+}
+
+// ── Reusable Subject Row Component ────────────────────────────────────────────
+function SubjectRow({
+  sub,
+  mode,
+  onChange,
+  selector,
+}: {
+  sub: SubjectEntry;
+  mode: InputMode;
+  onChange: (patch: Partial<SubjectEntry>) => void;
+  selector?: React.ReactNode;
+}) {
+  const res = computeSubjectResult(sub, mode);
+  const badge = res.gpa !== null ? gpToBadge(res.gpa) : null;
+  const theoryGrades = useMemo(() => gradeOptionsFor(sub.maxTheory, false), [sub.maxTheory]);
+  const practicalGrades = useMemo(() => gradeOptionsFor(sub.maxPractical, true), [sub.maxPractical]);
+
+  const theoryVal = parseFloat(sub.theoryMarks);
+  const practicalVal = parseFloat(sub.practicalMarks);
+  const theoryOutOfRange = mode === "marks" && sub.theoryMarks !== "" && (theoryVal < 0 || theoryVal > sub.maxTheory);
+  const practicalOutOfRange = mode === "marks" && sub.practicalMarks !== "" && (practicalVal < 0 || practicalVal > sub.maxPractical);
 
   return (
-    <div className="space-y-3">
-      <SubjectCard name="English" value={s.english} onChange={v => setS(p => ({ ...p, english: v }))} />
-      <SubjectCard name="Nepali"  value={s.nepali}  onChange={v => setS(p => ({ ...p, nepali: v }))} theoryLabel="Theory" practicalLabel="Internal" />
-
-      {/* Math or Social Studies */}
-      <div className="rounded-xl border border-gray-100 bg-white p-4">
-        <div className="flex items-center justify-between mb-3">
-          <span className="text-sm font-semibold text-gray-800">
-            {s.mathSocialChoice === "math" ? "Mathematics" : "Social Studies & Life Skills"}
+    <div className={`rounded-2xl border p-4 transition-all ${badge ? badge.bg : "bg-white border-gray-200/80 shadow-xs"}`}>
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div className="flex items-center gap-2">
+          <span className="text-sm font-bold text-gray-900">{sub.name}</span>
+          <span className="text-[11px] font-medium text-gray-500 bg-gray-100 px-2 py-0.5 rounded-full">
+            {sub.maxTheory} Th + {sub.maxPractical} Pr · {sub.creditHours} CH
           </span>
-          <div className="flex gap-2">
-            {(["math", "social"] as const).map(opt => (
-              <button
-                key={opt}
-                onClick={() => setS(p => ({ ...p, mathSocialChoice: opt, mathSocial: EMPTY }))}
-                className={`text-xs px-3 py-1.5 rounded-lg font-medium transition-all ${
-                  s.mathSocialChoice === opt ? "bg-blue-500 text-white" : "bg-gray-100 text-gray-600 hover:bg-gray-200"
-                }`}
-              >
-                {opt === "math" ? "Mathematics" : "Social Studies"}
-              </button>
-            ))}
-          </div>
         </div>
-        <div className="flex gap-3">
-          <GradeSelect label="Theory" sublabel="75 marks" grades={THEORY_GRADES}
-            value={s.mathSocial.theory} onChange={t => setS(p => ({ ...p, mathSocial: { ...p.mathSocial, theory: t } }))} />
-          <GradeSelect label="Internal" sublabel="25 marks" grades={PRACTICAL_GRADES}
-            value={s.mathSocial.practical} onChange={pr => setS(p => ({ ...p, mathSocial: { ...p.mathSocial, practical: pr } }))} />
-        </div>
+        {badge && (
+          <span className={`text-xs font-bold px-2.5 py-0.5 rounded-full border bg-white ${badge.color}`}>
+            {res.isNG ? "NG (Fail)" : `${badge.letter} · ${res.gpa!.toFixed(2)} GP`}
+          </span>
+        )}
       </div>
 
-      {/* Optional subjects × 3 */}
-      <div className="rounded-xl border border-gray-100 bg-white p-4 space-y-4">
-        <div className="flex items-center gap-2">
-          <span className="text-sm font-semibold text-gray-800">Optional Subjects</span>
-          <span className="text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full font-medium">Choose 3</span>
+      {selector && <div className="mb-3">{selector}</div>}
+
+      {mode === "marks" ? (
+        <div className="grid grid-cols-2 gap-3">
+          <div>
+            <label className="text-xs font-semibold text-gray-600 block mb-1">
+              Theory Marks <span className="font-normal text-gray-400">(out of {sub.maxTheory})</span>
+            </label>
+            <input
+              type="number"
+              min={0}
+              max={sub.maxTheory}
+              step="0.5"
+              placeholder={`0 – ${sub.maxTheory}`}
+              value={sub.theoryMarks}
+              onChange={e => onChange({ theoryMarks: e.target.value })}
+              className={`w-full px-3 py-2 bg-white border rounded-xl text-sm font-semibold text-gray-900 focus:outline-none focus:ring-2 ${
+                theoryOutOfRange ? "border-red-400 focus:ring-red-400" : "border-gray-200 focus:ring-blue-500"
+              }`}
+            />
+            {theoryOutOfRange && (
+              <p className="text-[11px] text-red-600 mt-1">Max {sub.maxTheory} marks</p>
+            )}
+          </div>
+          <div>
+            <label className="text-xs font-semibold text-gray-600 block mb-1">
+              Practical / Internal <span className="font-normal text-gray-400">(out of {sub.maxPractical})</span>
+            </label>
+            <input
+              type="number"
+              min={0}
+              max={sub.maxPractical}
+              step="0.5"
+              placeholder={`0 – ${sub.maxPractical}`}
+              value={sub.practicalMarks}
+              onChange={e => onChange({ practicalMarks: e.target.value })}
+              className={`w-full px-3 py-2 bg-white border rounded-xl text-sm font-semibold text-gray-900 focus:outline-none focus:ring-2 ${
+                practicalOutOfRange ? "border-red-400 focus:ring-red-400" : "border-gray-200 focus:ring-blue-500"
+              }`}
+            />
+            {practicalOutOfRange && (
+              <p className="text-[11px] text-red-600 mt-1">Max {sub.maxPractical} marks</p>
+            )}
+          </div>
         </div>
-        {([0, 1, 2] as const).map(idx => {
-          const opt = s.optionals[idx];
-          const available = MANAGEMENT_OPTIONALS.filter(
-            m => !usedSubjects.includes(m.value) || m.value === opt.subject
-          );
-          const gpa = opt.subject ? subjectGpa(opt.grade) : null;
-          const badge = gpa !== null ? gpaBadge(gpa) : null;
+      ) : (
+        <div className="grid grid-cols-2 gap-3">
+          <div>
+            <label className="text-xs font-semibold text-gray-600 block mb-1">
+              Theory Grade <span className="font-normal text-gray-400">({sub.maxTheory} marks)</span>
+            </label>
+            <div className="relative">
+              <select
+                value={sub.theoryGP ?? ""}
+                onChange={e => onChange({ theoryGP: e.target.value === "" ? null : parseFloat(e.target.value) })}
+                className="w-full appearance-none pl-3 pr-8 py-2 bg-white border border-gray-200 rounded-xl text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer"
+              >
+                <option value="">Select grade</option>
+                {theoryGrades.map(g => (
+                  <option key={g.label} value={g.value}>{g.label}</option>
+                ))}
+              </select>
+              <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400 pointer-events-none" />
+            </div>
+          </div>
+          <div>
+            <label className="text-xs font-semibold text-gray-600 block mb-1">
+              Practical Grade <span className="font-normal text-gray-400">({sub.maxPractical} marks)</span>
+            </label>
+            <div className="relative">
+              <select
+                value={sub.practicalGP ?? ""}
+                onChange={e => onChange({ practicalGP: e.target.value === "" ? null : parseFloat(e.target.value) })}
+                className="w-full appearance-none pl-3 pr-8 py-2 bg-white border border-gray-200 rounded-xl text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer"
+              >
+                <option value="">Select grade</option>
+                {practicalGrades.map(g => (
+                  <option key={g.label} value={g.value}>{g.label}</option>
+                ))}
+              </select>
+              <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400 pointer-events-none" />
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ── Result Summary Panel ──────────────────────────────────────────────────────
+function ResultPanel({
+  subjects,
+  mode,
+  gradeLevel,
+}: {
+  subjects: SubjectEntry[];
+  mode: InputMode;
+  gradeLevel: GradeLevel;
+}) {
+  const evaluated = useMemo(() => {
+    return subjects.map(sub => ({
+      sub,
+      res: computeSubjectResult(sub, mode),
+    }));
+  }, [subjects, mode]);
+
+  const filled = evaluated.filter(e => e.res.gpa !== null);
+
+  if (filled.length === 0) {
+    return (
+      <div className="rounded-2xl bg-gray-50 border border-dashed border-gray-300 p-6 text-center">
+        <Calculator className="w-8 h-8 text-gray-300 mx-auto mb-2" />
+        <p className="text-sm text-gray-500 font-medium">
+          Enter your {mode === "marks" ? "theory & practical marks" : "letter grades"} above to calculate your{" "}
+          {gradeLevel === 10 ? "SEE Class 10" : `NEB Class ${gradeLevel}`} GPA instantly.
+        </p>
+      </div>
+    );
+  }
+
+  const hasNG = filled.some(e => e.res.isNG);
+  const totalCredits = filled.reduce((acc, e) => acc + e.sub.creditHours, 0);
+  const weightedSum = filled.reduce((acc, e) => acc + e.res.gpa! * e.sub.creditHours, 0);
+  const finalGpa = totalCredits > 0 ? weightedSum / totalCredits : 0;
+  const estPct = ((finalGpa / 4.0) * 100).toFixed(1);
+  const badge = hasNG ? gpToBadge(0) : gpToBadge(finalGpa);
+
+  const performance = hasNG
+    ? "One or more subjects have NG (Non-Graded). You must pass both Theory (35%+) and Practical (40%+) to obtain an overall GPA."
+    : finalGpa >= 3.6
+      ? "Outstanding! You qualify for top merit scholarships and competitive university admissions in Nepal."
+      : finalGpa >= 3.2
+        ? "Excellent! Eligible for Science, MBBS (CEE), IOE Engineering, BSc CSIT, and top bachelor programs."
+        : finalGpa >= 2.8
+          ? "Very Good! Eligible for Science, Management, CSIT, BCA, BIT, and most university programs."
+          : finalGpa >= 2.4
+            ? "Good performance! Eligible for Management, Humanities, BBA, BBS, and standard degree programs."
+            : finalGpa >= 2.0
+              ? "Satisfactory. Meets minimum eligibility criteria for general college admissions."
+              : "Basic pass according to NEB criteria. Consider grade improvement if aiming for competitive cutoffs.";
+
+  return (
+    <div className={`rounded-2xl border p-5 sm:p-6 ${badge.bg}`}>
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <span className="text-xs font-bold text-gray-600 uppercase tracking-wide">
+          {gradeLevel === 10 ? "SEE Class 10" : `NEB Class ${gradeLevel}`} Result ({filled.length}/{subjects.length} subjects)
+        </span>
+        <span className={`text-xs font-bold px-3 py-1 rounded-full border bg-white ${badge.color}`}>
+          {hasNG ? "Grade NG — Non-Graded" : `Grade ${badge.letter} — ${badge.label}`}
+        </span>
+      </div>
+
+      <div className="flex flex-wrap items-end gap-4 mb-2">
+        <div className="flex items-end gap-2">
+          <span className={`text-5xl sm:text-6xl font-black leading-none ${badge.color}`}>
+            {hasNG ? "NG" : finalGpa.toFixed(2)}
+          </span>
+          {!hasNG && <span className="text-lg text-gray-500 font-semibold mb-1">/ 4.00</span>}
+        </div>
+        {!hasNG && (
+          <div className="bg-white/80 border border-white rounded-xl px-3 py-1.5 text-xs">
+            <span className="text-gray-500 block">Approx. Percentage</span>
+            <span className="font-bold text-gray-900 text-sm">{estPct}% · {badge.division}</span>
+          </div>
+        )}
+      </div>
+
+      <p className={`text-sm font-medium mt-3 ${badge.color}`}>{performance}</p>
+
+      {/* Subject-wise breakdown */}
+      <div className="mt-5 pt-4 border-t border-black/10 space-y-2.5">
+        <p className="text-xs font-bold text-gray-600 uppercase tracking-wide">Subject-wise Breakdown</p>
+        {filled.map(({ sub, res }) => {
+          const b = gpToBadge(res.gpa!);
+          const pct = (res.gpa! / 4.0) * 100;
           return (
-            <div key={idx} className={`rounded-xl p-3 border transition-all ${badge ? badge.bg : "bg-gray-50 border-gray-100"}`}>
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-xs font-semibold text-gray-500">Optional {idx + 1}</span>
-                {badge && <span className={`text-xs font-bold px-2 py-0.5 rounded-full border ${badge.color} ${badge.bg}`}>{badge.letter} · {gpa!.toFixed(2)}</span>}
+            <div key={sub.id}>
+              <div className="flex items-center justify-between text-xs mb-1">
+                <span className="text-gray-800 font-semibold">{sub.name}</span>
+                <span className={`font-bold ${b.color}`}>
+                  {res.isNG ? "NG · 0.00" : `${b.letter} · ${res.gpa!.toFixed(2)}`}
+                </span>
               </div>
-              <div className="relative mb-2">
-                <select
-                  value={opt.subject}
-                  onChange={e => updateOptional(idx, { subject: e.target.value })}
-                  className="w-full appearance-none pl-3 pr-8 py-2 bg-white border border-gray-200 rounded-xl text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                >
-                  <option value="">Select subject...</option>
-                  {available.map(m => <option key={m.value} value={m.value}>{m.label}</option>)}
-                </select>
-                <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400 pointer-events-none" />
+              <div className="h-2 bg-white/70 rounded-full overflow-hidden">
+                <div
+                  className={`h-full rounded-full transition-all ${
+                    res.isNG
+                      ? "bg-red-400"
+                      : res.gpa! >= 3.2
+                        ? "bg-emerald-500"
+                        : res.gpa! >= 2.4
+                          ? "bg-blue-500"
+                          : "bg-amber-500"
+                  }`}
+                  style={{ width: `${Math.max(pct, 4)}%` }}
+                />
               </div>
-              {opt.subject && (
-                <div className="flex gap-3">
-                  <GradeSelect label="Theory" sublabel="75 marks" grades={THEORY_GRADES}
-                    value={opt.grade.theory} onChange={t => updateOptional(idx, { grade: { ...opt.grade, theory: t } })} />
-                  <GradeSelect label="Practical/Internal" sublabel="25 marks" grades={PRACTICAL_GRADES}
-                    value={opt.grade.practical} onChange={pr => updateOptional(idx, { grade: { ...opt.grade, practical: pr } })} />
-                </div>
-              )}
             </div>
           );
         })}
       </div>
-
-      <ResultPanel result={result} subjectResults={subjectResults} />
     </div>
   );
 }
 
-// ── SEE (CLASS 10) CALCULATOR ─────────────────────────────────────────────────
-type SeeOptional = { subject: string; grade: GradeInput };
-type SeeState = {
-  english: GradeInput;
-  nepali: GradeInput;
-  math: GradeInput;
-  science: GradeInput;
-  social: GradeInput;
-  opt1: SeeOptional;
-  opt2: SeeOptional;
-};
-
-const initSee = (): SeeState => ({
-  english: EMPTY,
-  nepali: EMPTY,
-  math: EMPTY,
-  science: EMPTY,
-  social: EMPTY,
-  opt1: { subject: "optMath", grade: EMPTY },
-  opt2: { subject: "accountancy", grade: EMPTY },
-});
-
-function SeeCalculator() {
-  const [s, setS] = useState<SeeState>(initSee);
-
-  const subjectResults = useMemo(() => [
-    { name: "Compulsory English",            gpa: subjectGpa(s.english) },
-    { name: "Compulsory Nepali",             gpa: subjectGpa(s.nepali)  },
-    { name: "Compulsory Mathematics",        gpa: subjectGpa(s.math)    },
-    { name: "Science & Technology",          gpa: subjectGpa(s.science) },
-    { name: "Social Studies & Values",       gpa: subjectGpa(s.social)  },
-    {
-      name: SEE_OPTIONAL_I.find(m => m.value === s.opt1.subject)?.label ?? "Optional I",
-      gpa:  s.opt1.subject ? subjectGpa(s.opt1.grade) : null,
-    },
-    {
-      name: SEE_OPTIONAL_II.find(m => m.value === s.opt2.subject)?.label ?? "Optional II",
-      gpa:  s.opt2.subject ? subjectGpa(s.opt2.grade) : null,
-    },
-  ], [s]);
-
-  const result = useMemo(() => {
-    const filled = subjectResults.filter(r => r.gpa !== null);
-    if (filled.length === 0) return null;
-    const total = filled.reduce((a, r) => a + r.gpa!, 0);
-    return { gpa: total / filled.length, filled: filled.length, total: 7 };
-  }, [subjectResults]);
-
-  return (
-    <div className="space-y-3">
-      <div className="bg-indigo-50 border border-indigo-100 rounded-xl p-3 text-xs text-indigo-800">
-        <strong>SEE (Class 10) Grading:</strong> 7 subjects (5 Compulsory + 2 Optional). Each subject has 75 Theory + 25 Practical/Internal marks. Minimum pass requirement is Grade D in all subjects.
-      </div>
-
-      <SubjectCard name="Compulsory English"            value={s.english} onChange={v => setS(p => ({ ...p, english: v }))} />
-      <SubjectCard name="Compulsory Nepali"             value={s.nepali}  onChange={v => setS(p => ({ ...p, nepali: v }))} theoryLabel="Theory" practicalLabel="Internal" />
-      <SubjectCard name="Compulsory Mathematics"        value={s.math}    onChange={v => setS(p => ({ ...p, math: v }))} theoryLabel="Theory" practicalLabel="Internal" />
-      <SubjectCard name="Science & Technology"          value={s.science} onChange={v => setS(p => ({ ...p, science: v }))} />
-      <SubjectCard name="Social Studies & Values"       value={s.social}  onChange={v => setS(p => ({ ...p, social: v }))} theoryLabel="Theory" practicalLabel="Internal" />
-
-      {/* Optional I */}
-      <div className="rounded-xl border border-gray-100 bg-white p-4">
-        <div className="flex items-center justify-between mb-2">
-          <span className="text-sm font-semibold text-gray-800">Optional Subject I</span>
-          {s.opt1.subject && subjectGpa(s.opt1.grade) !== null && (
-            <span className={`text-xs font-bold px-2 py-0.5 rounded-full border ${gpaBadge(subjectGpa(s.opt1.grade)!).color} ${gpaBadge(subjectGpa(s.opt1.grade)!).bg}`}>
-              {gpaBadge(subjectGpa(s.opt1.grade)!).letter} · {subjectGpa(s.opt1.grade)!.toFixed(2)}
-            </span>
-          )}
-        </div>
-        <div className="relative mb-2">
-          <select
-            value={s.opt1.subject}
-            onChange={e => setS(p => ({ ...p, opt1: { subject: e.target.value, grade: EMPTY } }))}
-            className="w-full appearance-none pl-3 pr-8 py-2 bg-white border border-gray-200 rounded-xl text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
-          >
-            {SEE_OPTIONAL_I.map(m => <option key={m.value} value={m.value}>{m.label}</option>)}
-          </select>
-          <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400 pointer-events-none" />
-        </div>
-        <div className="flex gap-3">
-          <GradeSelect label="Theory" sublabel="75 marks" grades={THEORY_GRADES}
-            value={s.opt1.grade.theory} onChange={t => setS(p => ({ ...p, opt1: { ...p.opt1, grade: { ...p.opt1.grade, theory: t } } }))} />
-          <GradeSelect label="Practical" sublabel="25 marks" grades={PRACTICAL_GRADES}
-            value={s.opt1.grade.practical} onChange={pr => setS(p => ({ ...p, opt1: { ...p.opt1, grade: { ...p.opt1.grade, practical: pr } } }))} />
-        </div>
-      </div>
-
-      {/* Optional II */}
-      <div className="rounded-xl border border-gray-100 bg-white p-4">
-        <div className="flex items-center justify-between mb-2">
-          <span className="text-sm font-semibold text-gray-800">Optional Subject II</span>
-          {s.opt2.subject && subjectGpa(s.opt2.grade) !== null && (
-            <span className={`text-xs font-bold px-2 py-0.5 rounded-full border ${gpaBadge(subjectGpa(s.opt2.grade)!).color} ${gpaBadge(subjectGpa(s.opt2.grade)!).bg}`}>
-              {gpaBadge(subjectGpa(s.opt2.grade)!).letter} · {subjectGpa(s.opt2.grade)!.toFixed(2)}
-            </span>
-          )}
-        </div>
-        <div className="relative mb-2">
-          <select
-            value={s.opt2.subject}
-            onChange={e => setS(p => ({ ...p, opt2: { subject: e.target.value, grade: EMPTY } }))}
-            className="w-full appearance-none pl-3 pr-8 py-2 bg-white border border-gray-200 rounded-xl text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
-          >
-            {SEE_OPTIONAL_II.map(m => <option key={m.value} value={m.value}>{m.label}</option>)}
-          </select>
-          <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400 pointer-events-none" />
-        </div>
-        <div className="flex gap-3">
-          <GradeSelect label="Theory" sublabel="75 marks" grades={THEORY_GRADES}
-            value={s.opt2.grade.theory} onChange={t => setS(p => ({ ...p, opt2: { ...p.opt2, grade: { ...p.opt2.grade, theory: t } } }))} />
-          <GradeSelect label="Practical" sublabel="25 marks" grades={PRACTICAL_GRADES}
-            value={s.opt2.grade.practical} onChange={pr => setS(p => ({ ...p, opt2: { ...p.opt2, grade: { ...p.opt2.grade, practical: pr } } }))} />
-        </div>
-      </div>
-
-      <ResultPanel result={result} subjectResults={subjectResults} isSee />
-    </div>
-  );
-}
-
-// ── GPA to Percentage Converter Widget ─────────────────────────────────────────
+// ── GPA to Percentage Converter Widget ────────────────────────────────────────
 function GpaPercentageConverter() {
-  const [val, setVal] = useState<string>("3.6");
+  const [val, setVal] = useState<string>("3.60");
   const [type, setType] = useState<"gpaToPct" | "pctToGpa">("gpaToPct");
 
   const num = parseFloat(val) || 0;
@@ -500,65 +453,63 @@ function GpaPercentageConverter() {
     if (type === "gpaToPct") {
       const gpa = Math.min(Math.max(num, 0), 4.0);
       const estPct = ((gpa / 4.0) * 100).toFixed(1);
-      const badge = gpaBadge(gpa);
+      const badge = gpToBadge(gpa);
       return {
         label: "Estimated Percentage",
         result: `${estPct}%`,
-        badge,
-        detail: `Division: ${badge.division} · Grade: ${badge.letter} (${badge.label})`,
-      };
-    } else {
-      const pct = Math.min(Math.max(num, 0), 100);
-      let gpa = 0.0;
-      if (pct >= 90) gpa = 4.0;
-      else if (pct >= 80) gpa = 3.6;
-      else if (pct >= 70) gpa = 3.2;
-      else if (pct >= 60) gpa = 2.8;
-      else if (pct >= 50) gpa = 2.4;
-      else if (pct >= 40) gpa = 2.0;
-      else if (pct >= 35) gpa = 1.6;
-      else gpa = 0.0;
-
-      const badge = gpaBadge(gpa);
-      return {
-        label: "Calculated NEB/SEE GPA",
-        result: `${gpa.toFixed(2)} / 4.00`,
-        badge,
-        detail: `Official NEB Grade: ${badge.letter} · ${badge.division}`,
+        detail: `${badge.division} · Grade ${badge.letter} (${badge.label})`,
       };
     }
+    const pct = Math.min(Math.max(num, 0), 100);
+    let gpa = 0.0;
+    if (pct >= 90) gpa = 4.0;
+    else if (pct >= 80) gpa = 3.6;
+    else if (pct >= 70) gpa = 3.2;
+    else if (pct >= 60) gpa = 2.8;
+    else if (pct >= 50) gpa = 2.4;
+    else if (pct >= 40) gpa = 2.0;
+    else if (pct >= 35) gpa = 1.6;
+    const badge = gpToBadge(gpa);
+    return {
+      label: "Equivalent NEB / SEE GPA",
+      result: `${gpa.toFixed(2)} / 4.00`,
+      detail: `Grade ${badge.letter} · ${badge.division}`,
+    };
   }, [num, type]);
 
   return (
-    <div className="bg-gradient-to-br from-blue-50 to-indigo-50 border border-blue-200/80 rounded-2xl p-5 my-6 shadow-sm">
-      <div className="flex items-center gap-2 mb-3">
+    <div className="bg-gradient-to-br from-blue-50 to-indigo-50 border border-blue-200/80 rounded-2xl p-5 my-8 shadow-xs">
+      <div className="flex items-center gap-2 mb-2">
         <Percent className="w-5 h-5 text-blue-600" />
-        <h2 className="text-base font-bold text-gray-900">Instant GPA & Percentage Converter Nepal</h2>
-        <span className="text-[10px] bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full font-bold ml-auto">Free Tool</span>
+        <h2 className="text-base font-bold text-gray-900">Instant GPA to Percentage Converter (Nepal)</h2>
       </div>
       <p className="text-xs text-gray-600 mb-4">
-        Instantly convert your NEB or SEE GPA to approximate percentage or see which GPA corresponds to your marks percentage.
+        Convert your NEB Class 11/12 or SEE Class 10 GPA to approximate percentage, or find your GPA from total percentage.
       </p>
 
       <div className="flex gap-2 mb-3">
         <button
-          onClick={() => { setType("gpaToPct"); setVal("3.6"); }}
-          className={`flex-1 py-1.5 text-xs font-semibold rounded-lg transition-all ${type === "gpaToPct" ? "bg-blue-600 text-white shadow-sm" : "bg-white text-gray-600 border border-gray-200"}`}
+          onClick={() => { setType("gpaToPct"); setVal("3.60"); }}
+          className={`flex-1 py-2 text-xs font-semibold rounded-xl transition-all ${
+            type === "gpaToPct" ? "bg-blue-600 text-white shadow-xs" : "bg-white text-gray-700 border border-gray-200"
+          }`}
         >
-          GPA → Percentage (%)
+          GPA to Percentage (%)
         </button>
         <button
           onClick={() => { setType("pctToGpa"); setVal("85"); }}
-          className={`flex-1 py-1.5 text-xs font-semibold rounded-lg transition-all ${type === "pctToGpa" ? "bg-blue-600 text-white shadow-sm" : "bg-white text-gray-600 border border-gray-200"}`}
+          className={`flex-1 py-2 text-xs font-semibold rounded-xl transition-all ${
+            type === "pctToGpa" ? "bg-blue-600 text-white shadow-xs" : "bg-white text-gray-700 border border-gray-200"
+          }`}
         >
-          Percentage (%) → GPA
+          Percentage (%) to GPA
         </button>
       </div>
 
-      <div className="flex items-center gap-3">
-        <div className="flex-1">
-          <label className="text-[11px] font-semibold text-gray-500 block mb-1">
-            {type === "gpaToPct" ? "Enter GPA (0.00 – 4.00):" : "Enter Percentage (0% – 100%):"}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
+        <div>
+          <label className="text-xs font-semibold text-gray-600 block mb-1">
+            {type === "gpaToPct" ? "Enter GPA (0.00 – 4.00)" : "Enter Percentage (0 – 100%)"}
           </label>
           <input
             type="number"
@@ -567,192 +518,93 @@ function GpaPercentageConverter() {
             max={type === "gpaToPct" ? "4" : "100"}
             value={val}
             onChange={e => setVal(e.target.value)}
-            className="w-full px-3 py-2 bg-white border border-gray-300 rounded-xl text-base font-bold text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full px-3 py-2.5 bg-white border border-gray-300 rounded-xl text-base font-bold text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
           />
         </div>
-        <div className="flex-1 bg-white border border-blue-100 rounded-xl p-3 text-center shadow-sm">
-          <span className="text-[10px] font-semibold text-gray-400 block uppercase">{converted.label}</span>
+        <div className="bg-white border border-blue-100 rounded-xl p-3 text-center shadow-xs">
+          <span className="text-[11px] font-semibold text-gray-400 block uppercase">{converted.label}</span>
           <span className="text-2xl font-black text-blue-700 block">{converted.result}</span>
-          <span className="text-[11px] text-gray-600 block mt-0.5">{converted.detail}</span>
+          <span className="text-xs text-gray-600 block mt-0.5">{converted.detail}</span>
         </div>
       </div>
     </div>
   );
 }
 
-// ── Result panel (shared) ──────────────────────────────────────────────────────
-function ResultPanel({
-  result, subjectResults, isSee = false,
-}: {
-  result: { gpa: number; filled: number; total: number } | null;
-  subjectResults: { name: string; gpa: number | null }[];
-  isSee?: boolean;
-}) {
-  if (!result) {
-    return (
-      <div className="rounded-2xl bg-gray-50 border border-dashed border-gray-200 p-6 text-center">
-        <Calculator className="w-8 h-8 text-gray-300 mx-auto mb-2" />
-        <p className="text-sm text-gray-400">Fill in grades above to see your {isSee ? "SEE" : "NEB"} GPA instantly.</p>
-      </div>
-    );
-  }
-  const badge = gpaBadge(result.gpa);
-  const performance =
-    result.gpa >= 3.6 ? "Outstanding! You qualify for top scholarships and top colleges in Nepal. 🎉" :
-    result.gpa >= 3.2 ? "Excellent work! Eligible for Science stream, MBBS entrance & IOE engineering. 🚀" :
-    result.gpa >= 2.8 ? "Very Good! Eligible for Science, Management, CSIT, BCA and most bachelor programs." :
-    result.gpa >= 2.4 ? "Good performance. Eligible for Management, Humanities and standard college courses." :
-    result.gpa >= 2.0 ? "Satisfactory. Meets minimum threshold for general admissions." :
-    result.gpa >= 1.6 ? "Acceptable. Passed according to NEB criteria. Consider grade improvement." :
-                        "Non-Graded (NG). Did not meet passing threshold. Retake via supplementary exam.";
-
-  return (
-    <div className={`rounded-2xl border p-5 ${badge.bg}`}>
-      <div className="flex items-center justify-between mb-4">
-        <span className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
-          Your Final {isSee ? "SEE" : "NEB"} GPA ({result.filled}/{result.total} subjects entered)
-        </span>
-        <span className={`text-xs font-bold px-3 py-1 rounded-full border bg-white ${badge.color}`}>
-          Grade {badge.letter} — {badge.label}
-        </span>
-      </div>
-
-      <div className="flex items-end gap-3 mb-1">
-        <span className={`text-6xl font-black leading-none ${badge.color}`}>{result.gpa.toFixed(2)}</span>
-        <span className="text-lg text-gray-400 mb-1">/ 4.00</span>
-      </div>
-      <p className="text-xs font-semibold text-gray-600 mt-1">{badge.division}</p>
-      <p className={`text-sm font-medium mt-2 ${badge.color}`}>{performance}</p>
-
-      {/* Subject-wise breakdown */}
-      {subjectResults.some(r => r.gpa !== null) && (
-        <div className="mt-4 pt-4 border-t border-white/60 space-y-2">
-          <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">Subject Breakdown</p>
-          {subjectResults.filter(r => r.name && r.gpa !== null).map(r => {
-            const b = gpaBadge(r.gpa!);
-            const pct = (r.gpa! / 4.0) * 100;
-            return (
-              <div key={r.name}>
-                <div className="flex items-center justify-between text-xs mb-1">
-                  <span className="text-gray-700 font-medium">{r.name}</span>
-                  <span className={`font-bold ${b.color}`}>{b.letter} · {r.gpa!.toFixed(2)}</span>
-                </div>
-                <div className="h-1.5 bg-white/60 rounded-full overflow-hidden">
-                  <div className={`h-full rounded-full ${r.gpa! >= 3.2 ? "bg-green-400" : r.gpa! >= 2.4 ? "bg-blue-400" : "bg-orange-400"}`}
-                    style={{ width: `${pct}%` }} />
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      )}
-    </div>
-  );
-}
-
-// ── FAQ & SEO schema ───────────────────────────────────────────────────────────
+// ── Schemas (No aggregateRating so Google won't show rating prefix) ───────────
 const FAQ_SCHEMA = {
   "@context": "https://schema.org",
   "@type": "FAQPage",
   mainEntity: [
     {
       "@type": "Question",
-      name: "How is NEB GPA calculated in Nepal for Grade 11 and Grade 12 (2082/2083)?",
+      name: "How is NEB GPA calculated for Class 11 and Class 12 in Nepal?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "NEB GPA for Class 11 and Class 12 is calculated using the official 75% Theory + 25% Practical/Internal mark weighting. First, calculate each Subject GPA: Subject GPA = (Theory Grade Point × 75 + Practical Grade Point × 25) ÷ 100. Then calculate the Final GPA: Final GPA = (Sum of all 6 Subject GPAs) ÷ 6. Student Hub calculates this automatically for Science, Management, and other streams.",
+        text: "NEB calculates GPA using credit-hour weighted grade points across 6 subjects. Each subject combines Theory and Practical/Internal grade points based on their mark weight (75+25 for most subjects, 50+50 for Computer Science and Hotel Management). Final GPA = Sum of (Subject GPA × Credit Hours) ÷ Total Credit Hours.",
       },
     },
     {
       "@type": "Question",
-      name: "How is SEE (Class 10) GPA calculated in Nepal?",
+      name: "How is SEE Class 10 GPA calculated in Nepal?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "SEE GPA is calculated across all 7 subjects (5 Compulsory + 2 Optional). For each subject with 75 Theory marks and 25 Internal marks, the subject GPA is: (Theory GP × 75 + Internal GP × 25) ÷ 100. The final cumulative SEE GPA is: (Sum of all 7 Subject GPAs) ÷ 7. A minimum grade of D (35%) in theory is required to pass.",
+        text: "SEE Class 10 GPA is calculated across 7 subjects (5 Compulsory + Optional I + Optional II). Most subjects have 75 Theory + 25 Internal marks, while Computer Science has 50 Theory + 50 Practical marks. Students must score at least 35% in theory and 40% in practical separately to avoid NG (Non-Graded).",
       },
     },
     {
       "@type": "Question",
-      name: "What is the official NEB & SEE grading system scale (Letter Grading Directive 2078)?",
+      name: "What is the official NEB and SEE grading system scale?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Under the Letter Grading Directive 2078: A+ (90–100%, 4.0 GP - Outstanding), A (80–89%, 3.6 GP - Excellent), B+ (70–79%, 3.2 GP - Very Good), B (60–69%, 2.8 GP - Good), C+ (50–59%, 2.4 GP - Satisfactory), C (40–49%, 2.0 GP - Acceptable), D (35–39%, 1.6 GP - Basic), and NG (Below 35%, 0.0 GP - Non-Graded).",
+        text: "Under the CDC Letter Grading Directive: A+ (90–100%, 4.0 GP), A (80–89%, 3.6 GP), B+ (70–79%, 3.2 GP), B (60–69%, 2.8 GP), C+ (50–59%, 2.4 GP), C (40–49%, 2.0 GP), D (35–39%, 1.6 GP), and NG (Below 35%, 0.0 GP).",
       },
     },
     {
       "@type": "Question",
-      name: "What is the passing mark for NEB Class 12 and SEE exams?",
+      name: "What are the passing marks for NEB Class 12, Class 11, and SEE?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Students must score at least 35% in the theoretical exam (minimum 26.25 marks out of 75) and at least 40% in internal/practical assessment (minimum 10 marks out of 25) separately. Scoring below 35% in theory results in NG (Non-Graded), and the student must appear in the Grade Improvement (supplementary) exam.",
+        text: "To pass, students must achieve at least 35% in theory (26.25 out of 75, or 17.5 out of 50) and at least 40% in practical/internal (10 out of 25, or 20 out of 50) separately. Scoring below the minimum in either component results in NG.",
       },
     },
     {
       "@type": "Question",
-      name: "How do I convert GPA to percentage in Nepal?",
+      name: "How do I convert NEB or SEE GPA into percentage?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "To approximate percentage from GPA in Nepal: Percentage ≈ (GPA ÷ 4.0) × 100. For instance, GPA 4.0 = 90–100%, GPA 3.6 = 80–89%, GPA 3.2 = 70–79%, and GPA 2.8 = 60–69%. You can use our built-in GPA to Percentage converter on this page for live conversion.",
+        text: "To estimate percentage from GPA on a 4.0 scale, use (GPA ÷ 4.0) × 100. For example, 3.60 GPA is approximately 90%, 3.20 GPA is 80%, and 2.80 GPA is 70%.",
       },
     },
     {
       "@type": "Question",
-      name: "What GPA is needed for MBBS, Engineering (IOE), and CSIT in Nepal?",
+      name: "What GPA is required for MBBS, Engineering (IOE), and CSIT in Nepal?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "For MBBS in Nepal: Minimum GPA 3.2 (B+) in Grade 12 Science with Biology, Chemistry, and Physics (CEE entrance required). For IOE Engineering (TU): Minimum GPA 2.4 (B) in Science with Physics, Maths, and Chemistry. For B.Sc CSIT / BCA / BIT: Minimum GPA 2.0 (C+) in Grade 12.",
+        text: "For MBBS/BDS (CEE): Minimum 2.4 GPA (or 50% aggregate in PCB) in Class 12 Science, though top merit requires 3.2+. For IOE Engineering (TU): Minimum C grade in all subjects and 2.4+ GPA. For BSc CSIT and BCA: Minimum 2.0 GPA (C+ / C depending on university).",
       },
     },
-    {
-      "@type": "Question",
-      name: "What subjects does NEB Science stream have in 2082/2083?",
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: "Compulsory subjects are English, Nepali, Physics, Chemistry, and Mathematics. Students choose one optional: Biology or Computer Science. In Computer Science, Theory is 50 marks and Practical is 50 marks.",
-      },
-    },
-    {
-      "@type": "Question",
-      name: "What is the NEB Grade Improvement Exam?",
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: "NEB holds a Grade Improvement (supplementary) exam for students who scored NG or wish to raise their GPA to meet university cutoffs. The higher score replaces the previous mark on the official certificate.",
-      },
-    },
-  ],
-};
-
-const HOWTO_SCHEMA = {
-  "@context": "https://schema.org",
-  "@type": "HowTo",
-  name: "How to Calculate NEB & SEE GPA Nepal 2082/2083",
-  description: "Step-by-step guide to calculate your NEB Grade 11, 12 or SEE Grade 10 GPA using the official NEB formula.",
-  step: [
-    { "@type": "HowToStep", name: "Select Grade Level", text: "Select SEE (Class 10), NEB Class 11, or NEB Class 12, and select your stream (Science or Management)." },
-    { "@type": "HowToStep", name: "Enter Theory Letter Grades", text: "Choose the grade scored in your 75-mark theoretical examination paper for each subject." },
-    { "@type": "HowToStep", name: "Enter Practical / Internal Grades", text: "Choose the grade awarded in your 25-mark internal or practical assessment." },
-    { "@type": "HowToStep", name: "Read Your Instant GPA & Division", text: "Your overall cumulative GPA, letter grade, division, and subject-wise breakdown appear instantly." },
   ],
 };
 
 const WEBAPP_SCHEMA = {
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
-  name: "GPA Calculator Nepal — NEB Class 11, 12 & SEE Class 10 GPA Calculator Free",
+  name: "GPA Calculator Nepal — Class 10 (SEE), Class 11 & Class 12 NEB",
   applicationCategory: "EducationApplication",
   operatingSystem: "Web Browser",
   url: "https://www.studenthubnp.com/tools/gpa-calculator",
-  description: "Free GPA Calculator for Nepal students. Calculate NEB Class 11, Class 12, or SEE Class 10 GPA instantly using the official NEB formula (75% Theory + 25% Practical) for Science and Management streams. Includes GPA to Percentage converter.",
+  description:
+    "Calculate your exact SEE Class 10, NEB Class 11 & Class 12 GPA in seconds. Enter marks or letter grades for Science, Management & SEE. 100% free & accurate.",
   offers: { "@type": "Offer", price: "0", priceCurrency: "NPR" },
-  aggregateRating: { "@type": "AggregateRating", ratingValue: "4.9", ratingCount: "3480", bestRating: "5", worstRating: "1" },
   featureList: [
-    "NEB Grade 11 & 12 Science and Management GPA calculation",
-    "SEE Grade 10 GPA calculator (7 subjects)",
-    "Instant GPA to Percentage and Division converter",
-    "Official 75% Theory + 25% Practical NEB formula",
-    "Computer Science 50/50 weighting support",
-    "Live subject-by-subject grade point visualization",
-    "100% Free, no sign-up or download needed",
+    "Class 10 (SEE), Class 11 (NEB) & Class 12 (NEB) GPA calculation",
+    "Toggle between Exact Marks mode and Letter Grade mode",
+    "Science stream with Biology (75+25) or Computer Science (50+50)",
+    "Management & Humanities subject selectors",
+    "SEE Optional I & Optional II with Computer Science (50+50) support",
+    "Official CDC credit-hour weighted GPA and NG validation",
+    "Instant GPA to Percentage converter",
   ],
 };
 
@@ -766,249 +618,568 @@ const BREADCRUMB_SCHEMA = {
   ],
 };
 
-// ── Main Page Component ────────────────────────────────────────────────────────
+// ── Main Component ────────────────────────────────────────────────────────────
 export default function GpaCalculator() {
-  const [grade, setGrade] = useState<10 | 11 | 12>(12);
-  const [stream, setStream] = useState<"science" | "management">("science");
+  const [gradeLevel, setGradeLevel] = useState<GradeLevel>(12);
+  const [stream, setStream] = useState<StreamType>("science");
+  const [inputMode, setInputMode] = useState<InputMode>("marks");
+
+  // Science optional choice
+  const [scienceOpt, setScienceOpt] = useState<"biology" | "computer">("biology");
+
+  // Management Math vs Social
+  const [mgmtCore, setMgmtCore] = useState<"math" | "social">("social");
+  const [mgmtOpts, setMgmtOpts] = useState<[string, string, string]>([
+    "accountancy",
+    "economics",
+    "business",
+  ]);
+
+  // Humanities 3 optionals
+  const [humOpts, setHumOpts] = useState<[string, string, string]>([
+    "sociology",
+    "economics",
+    "masscomm",
+  ]);
+
+  // SEE Optional I & II
+  const [seeOpt1, setSeeOpt1] = useState<string>("optMath");
+  const [seeOpt2, setSeeOpt2] = useState<string>("computer");
+
+  // Store values by subject key so switching modes/tabs keeps data cleanly
+  const [entries, setEntries] = useState<Record<string, Partial<SubjectEntry>>>({});
+
+  const updateEntry = (id: string, patch: Partial<SubjectEntry>) => {
+    setEntries(prev => ({ ...prev, [id]: { ...prev[id], ...patch } }));
+  };
+
+  // Build active subject list dynamically
+  const subjects: SubjectEntry[] = useMemo(() => {
+    const merge = (base: SubjectEntry): SubjectEntry => ({
+      ...base,
+      ...(entries[base.id] ?? {}),
+      name: base.name,
+      creditHours: base.creditHours,
+      maxTheory: base.maxTheory,
+      maxPractical: base.maxPractical,
+    });
+
+    if (gradeLevel === 10) {
+      const opt1Meta = SEE_OPT_I.find(o => o.value === seeOpt1) ?? SEE_OPT_I[0];
+      const opt2Meta = SEE_OPT_II.find(o => o.value === seeOpt2) ?? SEE_OPT_II[0];
+      return [
+        merge(makeSubject("see_eng", "Compulsory English", 4, 75, 25)),
+        merge(makeSubject("see_nep", "Compulsory Nepali", 4, 75, 25)),
+        merge(makeSubject("see_math", "Compulsory Mathematics", 4, 75, 25)),
+        merge(makeSubject("see_sci", "Science & Technology", 4, 75, 25)),
+        merge(makeSubject("see_soc", "Social Studies", 4, 75, 25)),
+        merge(makeSubject(`see_opt1_${opt1Meta.value}`, `Opt I: ${opt1Meta.label}`, opt1Meta.creditHours, opt1Meta.maxTheory, opt1Meta.maxPractical)),
+        merge(makeSubject(`see_opt2_${opt2Meta.value}`, `Opt II: ${opt2Meta.label}`, opt2Meta.creditHours, opt2Meta.maxTheory, opt2Meta.maxPractical)),
+      ];
+    }
+
+    if (stream === "science") {
+      return [
+        merge(makeSubject(`neb${gradeLevel}_eng`, "Compulsory English", 4, 75, 25)),
+        merge(makeSubject(`neb${gradeLevel}_nep`, "Compulsory Nepali", 3, 75, 25)),
+        merge(makeSubject(`neb${gradeLevel}_phy`, "Physics", 5, 75, 25)),
+        merge(makeSubject(`neb${gradeLevel}_che`, "Chemistry", 5, 75, 25)),
+        merge(makeSubject(`neb${gradeLevel}_mat`, "Mathematics", 5, 75, 25)),
+        scienceOpt === "biology"
+          ? merge(makeSubject(`neb${gradeLevel}_bio`, "Biology", 5, 75, 25))
+          : merge(makeSubject(`neb${gradeLevel}_csc`, "Computer Science", 5, 50, 50)),
+      ];
+    }
+
+    if (stream === "management") {
+      const optRows = mgmtOpts.map((val, idx) => {
+        const meta = MANAGEMENT_OPTIONALS.find(o => o.value === val) ?? MANAGEMENT_OPTIONALS[idx];
+        return merge(makeSubject(`neb${gradeLevel}_mgmt_${idx}_${meta.value}`, meta.label, meta.creditHours, meta.maxTheory, meta.maxPractical));
+      });
+      return [
+        merge(makeSubject(`neb${gradeLevel}_eng`, "Compulsory English", 4, 75, 25)),
+        merge(makeSubject(`neb${gradeLevel}_nep`, "Compulsory Nepali", 3, 75, 25)),
+        mgmtCore === "math"
+          ? merge(makeSubject(`neb${gradeLevel}_mcore_math`, "Mathematics", 5, 75, 25))
+          : merge(makeSubject(`neb${gradeLevel}_mcore_soc`, "Social Studies & Life Skills", 5, 75, 25)),
+        ...optRows,
+      ];
+    }
+
+    // Humanities
+    const humRows = humOpts.map((val, idx) => {
+      const meta = HUMANITIES_OPTIONALS.find(o => o.value === val) ?? HUMANITIES_OPTIONALS[idx];
+      return merge(makeSubject(`neb${gradeLevel}_hum_${idx}_${meta.value}`, meta.label, meta.creditHours, meta.maxTheory, meta.maxPractical));
+    });
+    return [
+      merge(makeSubject(`neb${gradeLevel}_eng`, "Compulsory English", 4, 75, 25)),
+      merge(makeSubject(`neb${gradeLevel}_nep`, "Compulsory Nepali", 3, 75, 25)),
+      merge(makeSubject(`neb${gradeLevel}_hum_soc`, "Social Studies & Life Skills", 5, 75, 25)),
+      ...humRows,
+    ];
+  }, [gradeLevel, stream, scienceOpt, mgmtCore, mgmtOpts, humOpts, seeOpt1, seeOpt2, entries]);
+
+  const handleReset = () => setEntries({});
+
+  const fillSample = () => {
+    const sample: Record<string, Partial<SubjectEntry>> = {};
+    subjects.forEach((s, i) => {
+      const tPct = i % 2 === 0 ? 0.88 : 0.82;
+      const pPct = 0.94;
+      sample[s.id] = {
+        theoryMarks: String(Math.round(s.maxTheory * tPct)),
+        practicalMarks: String(Math.round(s.maxPractical * pPct)),
+        theoryGP: i % 2 === 0 ? 3.6 : 3.2,
+        practicalGP: 4.0,
+      };
+    });
+    setEntries(prev => ({ ...prev, ...sample }));
+  };
+
+  // Dynamic SEO Title & Description based on selected grade level
+  const seoMeta = useMemo(() => {
+    if (gradeLevel === 10) {
+      return {
+        title: "SEE GPA Calculator Class 10 Nepal — Calculate Exact GPA Free",
+        description:
+          "Calculate your exact SEE Class 10 GPA in seconds. Enter marks or letter grades for compulsory subjects, Optional Math & Computer Science (50+50). 100% free & accurate.",
+      };
+    }
+    if (gradeLevel === 11) {
+      return {
+        title: "GPA Calculator Class 11 NEB Nepal — Marks & Grade Calculator",
+        description:
+          "Calculate your exact NEB Class 11 GPA for Science, Management & Humanities. Enter theory & practical marks or grades with Biology & Computer Science (50+50) support.",
+      };
+    }
+    return {
+      title: "GPA Calculator Nepal — Class 10 (SEE), 11 & 12 NEB Free",
+      description:
+        "Calculate your exact SEE Class 10, NEB Class 11 & Class 12 GPA in seconds. Enter marks or letter grades for Science & Management. 100% free & accurate.",
+    };
+  }, [gradeLevel]);
 
   return (
     <>
       <Helmet>
-        <title>GPA Calculator Nepal — NEB Class 11, 12 &amp; SEE Class 10 Free (2082/2083) | जीपीए क्यालकुलेटर नेपाल</title>
-        <meta name="description" content="Free GPA Calculator Nepal for NEB Class 11, Class 12 &amp; SEE Class 10 students. Calculate your GPA instantly using the official NEB/CDC formula (75% Theory + 25% Practical) for Science and Management streams. Convert GPA to percentage and check 2082 grading system. 100% free, no sign-up." />
-        <meta name="keywords" content="GPA calculator nepal, NEB GPA calculator, SEE GPA calculator, see result gpa calculator, class 12 GPA calculator, grade 12 GPA nepal, class 11 GPA calculator, NEB grade calculator, GPA calculator nepal 2082, grade 11 GPA calculator nepal, SEE result 2082 GPA calculator, see gpa calculator nepal, see gpa to percentage, neb gpa to percentage converter, neb grading system 2082 2083, class 12 result calculator nepal, neb gpa calculation formula, neb science gpa calculator, neb management gpa calculator, +2 GPA calculator nepal, जीपीए क्यालकुलेटर नेपाल, कक्षा १२ जीपीए, एसईई जीपीए क्यालकुलेटर, नेपाल जीपीए क्यालकुलेटर" />
+        <title>{seoMeta.title}</title>
+        <meta name="description" content={seoMeta.description} />
+        <meta
+          name="keywords"
+          content="gpa calculator nepal, gpa calculator class 12, gpa calculator for class 12, gpa calculator class 10, see gpa calculator, gpa calculator for class 11, neb gpa calculator, neb grade calculator, gpa to percentage nepal, class 12 gpa calculator nepal, see result gpa calculator, neb science gpa calculator, neb management gpa calculator"
+        />
         <meta name="geo.region" content="NP" />
         <meta name="geo.placename" content="Nepal" />
-        <meta name="author" content="Student Hub Nepal" />
         <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large" />
 
-        <meta property="og:title" content="GPA Calculator Nepal — NEB Class 11, 12 &amp; SEE Free (2082/2083) | Student Hub" />
-        <meta property="og:description" content="Free GPA Calculator for Nepal students. Calculate NEB Class 12, Class 11 &amp; SEE Class 10 GPA instantly — official 75% Theory + 25% Practical formula. Science &amp; Management. 100% free." />
+        <meta property="og:title" content={seoMeta.title} />
+        <meta property="og:description" content={seoMeta.description} />
         <meta property="og:type" content="website" />
         <meta property="og:url" content="https://www.studenthubnp.com/tools/gpa-calculator" />
         <meta property="og:image" content="https://www.studenthubnp.com/opengraph.jpg" />
-        <meta property="og:image:alt" content="GPA Calculator Nepal — NEB &amp; SEE GPA Calculator Free" />
         <meta property="og:site_name" content="Student Hub Nepal" />
-        <meta property="og:locale" content="en_NP" />
 
         <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="GPA Calculator Nepal — NEB Class 11, 12 &amp; SEE Free (2082/2083)" />
-        <meta name="twitter:description" content="Free NEB &amp; SEE GPA Calculator Nepal. Calculate Class 10, 11 &amp; 12 GPA instantly using official 75% Theory + 25% Practical formula. Science &amp; Management. 100% free." />
-        <meta name="twitter:image" content="https://www.studenthubnp.com/opengraph.jpg" />
+        <meta name="twitter:title" content={seoMeta.title} />
+        <meta name="twitter:description" content={seoMeta.description} />
 
         <link rel="canonical" href="https://www.studenthubnp.com/tools/gpa-calculator" />
         <script type="application/ld+json">{JSON.stringify(FAQ_SCHEMA)}</script>
-        <script type="application/ld+json">{JSON.stringify(HOWTO_SCHEMA)}</script>
         <script type="application/ld+json">{JSON.stringify(WEBAPP_SCHEMA)}</script>
         <script type="application/ld+json">{JSON.stringify(BREADCRUMB_SCHEMA)}</script>
       </Helmet>
 
       <div className="max-w-3xl mx-auto px-4 sm:px-6 py-8">
         {/* Breadcrumb */}
-        <nav className="flex items-center gap-2 text-xs text-gray-400 mb-6">
+        <nav className="flex items-center gap-2 text-xs text-gray-400 mb-5">
+          <Link href="/" className="hover:text-blue-600 transition-colors">Home</Link>
+          <span>/</span>
           <Link href="/tools" className="hover:text-blue-600 transition-colors">Tools</Link>
           <span>/</span>
-          <span className="text-gray-600">GPA Calculator Nepal</span>
+          <span className="text-gray-700 font-medium">GPA Calculator Nepal</span>
         </nav>
 
         {/* Header */}
         <div className="mb-6">
-          <div className="flex items-center gap-3 mb-3">
-            <div className="w-10 h-10 bg-blue-50 rounded-2xl flex items-center justify-center">
-              <Calculator className="w-5 h-5 text-blue-600" />
-            </div>
-            <span className="text-xs font-semibold bg-blue-100 text-blue-700 px-2.5 py-1 rounded-full">
-              Nepal · {grade === 10 ? "SEE Class 10" : `NEB Class ${grade}`} · 2082/2083
-            </span>
+          <div className="inline-flex items-center gap-2 bg-blue-50 text-blue-700 text-xs font-bold px-3 py-1 rounded-full mb-3">
+            <Calculator className="w-3.5 h-3.5" />
+            Official CDC / NEB Grading Standard
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 leading-tight">
-            GPA Calculator Nepal — {grade === 10 ? "SEE Class 10" : `NEB Grade ${grade}`} GPA Calculator (2082/2083) | जीपीए क्यालकुलेटर नेपाल
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 tracking-tight">
+            GPA Calculator Nepal — Class 10 (SEE), 11 & 12
           </h1>
-          <p className="text-gray-600 mt-2 text-sm leading-relaxed">
-            Free and accurate GPA Calculator for students in Nepal. Calculate your {grade === 10 ? "SEE Class 10" : `NEB Grade ${grade}`} GPA instantly using the official NEB/CDC formula (75% Theory + 25% Practical per subject). Choose your grade and stream below. No login or installation required.
+          <p className="text-sm text-gray-600 mt-1.5">
+            Select your class, stream, and enter either exact marks or letter grades to get your precise credit-hour weighted GPA instantly.
           </p>
         </div>
 
-        {/* How it works notice */}
-        <div className="flex items-start gap-2.5 bg-blue-50 border border-blue-100 rounded-xl px-4 py-3 mb-5 text-xs text-blue-800">
-          <Info className="w-4 h-4 flex-shrink-0 mt-0.5 text-blue-600" />
-          <span>
-            <strong>Official Formula:</strong> Subject GPA = (Theory GP × 75 + Practical GP × 25) ÷ 100 &nbsp;|&nbsp; Final GPA = Sum of Subject GPAs ÷ Total Subjects.
-          </span>
-        </div>
+        {/* Top Controls: Class Selector + Input Mode Toggle */}
+        <div className="bg-white border border-gray-200 rounded-2xl p-4 mb-5 shadow-xs space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            {/* Grade Level */}
+            <div>
+              <span className="text-[11px] font-bold uppercase tracking-wider text-gray-400 block mb-1.5">
+                1. Select Class / Exam
+              </span>
+              <div className="inline-flex bg-gray-100 p-1 rounded-xl gap-1">
+                {([
+                  { g: 10 as GradeLevel, label: "Class 10 (SEE)" },
+                  { g: 11 as GradeLevel, label: "Class 11 (NEB)" },
+                  { g: 12 as GradeLevel, label: "Class 12 (NEB)" },
+                ]).map(item => (
+                  <button
+                    key={item.g}
+                    onClick={() => setGradeLevel(item.g)}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                      gradeLevel === item.g
+                        ? "bg-blue-600 text-white shadow-xs"
+                        : "text-gray-600 hover:text-gray-900"
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+            </div>
 
-        {/* Grade selector */}
-        <div className="bg-white border border-gray-200 rounded-2xl shadow-sm p-1.5 flex gap-1 mb-3">
-          {([10, 11, 12] as const).map(g => (
-            <button
-              key={g}
-              onClick={() => setGrade(g)}
-              className={`flex-1 py-2.5 rounded-xl text-sm font-semibold transition-all ${
-                grade === g ? "bg-indigo-600 text-white shadow-sm" : "text-gray-500 hover:text-gray-800"
-              }`}
-            >
-              {g === 10 ? "SEE (Grade 10)" : `Grade ${g} (+2)`}
-            </button>
-          ))}
-        </div>
-
-        {/* Stream selector for Grade 11 & 12 */}
-        {grade !== 10 && (
-          <div className="bg-white border border-gray-200 rounded-2xl shadow-sm p-1.5 flex gap-1 mb-5">
-            {(["science", "management"] as const).map(s => (
-              <button
-                key={s}
-                onClick={() => setStream(s)}
-                className={`flex-1 py-2.5 rounded-xl text-sm font-semibold transition-all ${
-                  stream === s ? "bg-blue-600 text-white shadow-sm" : "text-gray-500 hover:text-gray-800"
-                }`}
-              >
-                {s === "science" ? "⚗️ Science Stream" : "📊 Management Stream"}
-              </button>
-            ))}
+            {/* Marks vs Grade Toggle */}
+            <div>
+              <span className="text-[11px] font-bold uppercase tracking-wider text-gray-400 block mb-1.5">
+                2. Input Method
+              </span>
+              <div className="inline-flex bg-gray-100 p-1 rounded-xl gap-1">
+                <button
+                  onClick={() => setInputMode("marks")}
+                  className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                    inputMode === "marks"
+                      ? "bg-gray-900 text-white shadow-xs"
+                      : "text-gray-600 hover:text-gray-900"
+                  }`}
+                >
+                  By Marks (Exact)
+                </button>
+                <button
+                  onClick={() => setInputMode("grade")}
+                  className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                    inputMode === "grade"
+                      ? "bg-gray-900 text-white shadow-xs"
+                      : "text-gray-600 hover:text-gray-900"
+                  }`}
+                >
+                  By Letter Grade
+                </button>
+              </div>
+            </div>
           </div>
-        )}
 
-        {/* Calculator Render */}
-        {grade === 10 ? (
-          <SeeCalculator />
-        ) : stream === "science" ? (
-          <ScienceCalculator />
-        ) : (
-          <ManagementCalculator />
-        )}
+          {/* Stream Selector for Class 11 & 12 */}
+          {gradeLevel !== 10 && (
+            <div className="pt-3 border-t border-gray-100 flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="text-xs font-bold text-gray-500">Stream:</span>
+                {(["science", "management", "humanities"] as StreamType[]).map(st => (
+                  <button
+                    key={st}
+                    onClick={() => setStream(st)}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold capitalize transition-all ${
+                      stream === st
+                        ? "bg-blue-50 text-blue-700 border border-blue-200"
+                        : "bg-gray-50 text-gray-600 border border-gray-200 hover:bg-gray-100"
+                    }`}
+                  >
+                    {st}
+                  </button>
+                ))}
+              </div>
+
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={fillSample}
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 hover:text-blue-700 px-2.5 py-1 rounded-lg hover:bg-blue-50 transition-colors"
+                >
+                  <Sparkles className="w-3.5 h-3.5" />
+                  Try Example
+                </button>
+                <button
+                  onClick={handleReset}
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-gray-500 hover:text-gray-800 px-2.5 py-1 rounded-lg hover:bg-gray-100 transition-colors"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  Reset
+                </button>
+              </div>
+            </div>
+          )}
+
+          {gradeLevel === 10 && (
+            <div className="pt-3 border-t border-gray-100 flex items-center justify-between gap-2">
+              <span className="text-xs text-gray-500">
+                7 Subjects: 5 Compulsory + Optional I + Optional II (Computer Science = 50 Th + 50 Pr)
+              </span>
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={fillSample}
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 hover:text-blue-700 px-2.5 py-1 rounded-lg hover:bg-blue-50"
+                >
+                  <Sparkles className="w-3.5 h-3.5" />
+                  Try Example
+                </button>
+                <button
+                  onClick={handleReset}
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-gray-500 hover:text-gray-800 px-2.5 py-1 rounded-lg hover:bg-gray-100"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  Reset
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Subject Rows */}
+        <div className="space-y-3 mb-6">
+          {subjects.map((sub, idx) => {
+            let selector: React.ReactNode = undefined;
+
+            // Science 6th subject switcher (Biology 75+25 vs Computer Science 50+50)
+            if (gradeLevel !== 10 && stream === "science" && idx === 5) {
+              selector = (
+                <div className="flex gap-2">
+                  <button
+                    onClick={() => setScienceOpt("biology")}
+                    className={`flex-1 py-1.5 px-3 rounded-lg text-xs font-semibold border transition-all ${
+                      scienceOpt === "biology"
+                        ? "bg-blue-600 text-white border-blue-600"
+                        : "bg-gray-50 text-gray-700 border-gray-200 hover:bg-gray-100"
+                    }`}
+                  >
+                    Biology (75 Th + 25 Pr)
+                  </button>
+                  <button
+                    onClick={() => setScienceOpt("computer")}
+                    className={`flex-1 py-1.5 px-3 rounded-lg text-xs font-semibold border transition-all ${
+                      scienceOpt === "computer"
+                        ? "bg-blue-600 text-white border-blue-600"
+                        : "bg-gray-50 text-gray-700 border-gray-200 hover:bg-gray-100"
+                    }`}
+                  >
+                    Computer Science (50 Th + 50 Pr)
+                  </button>
+                </div>
+              );
+            }
+
+            // Management 3rd subject switcher (Social Studies vs Mathematics)
+            if (gradeLevel !== 10 && stream === "management" && idx === 2) {
+              selector = (
+                <div className="flex gap-2">
+                  <button
+                    onClick={() => setMgmtCore("social")}
+                    className={`flex-1 py-1.5 px-3 rounded-lg text-xs font-semibold border transition-all ${
+                      mgmtCore === "social"
+                        ? "bg-blue-600 text-white border-blue-600"
+                        : "bg-gray-50 text-gray-700 border-gray-200 hover:bg-gray-100"
+                    }`}
+                  >
+                    Social Studies & Life Skills
+                  </button>
+                  <button
+                    onClick={() => setMgmtCore("math")}
+                    className={`flex-1 py-1.5 px-3 rounded-lg text-xs font-semibold border transition-all ${
+                      mgmtCore === "math"
+                        ? "bg-blue-600 text-white border-blue-600"
+                        : "bg-gray-50 text-gray-700 border-gray-200 hover:bg-gray-100"
+                    }`}
+                  >
+                    Mathematics
+                  </button>
+                </div>
+              );
+            }
+
+            // Management Optionals (indices 3, 4, 5)
+            if (gradeLevel !== 10 && stream === "management" && idx >= 3) {
+              const optIdx = idx - 3;
+              selector = (
+                <div className="relative">
+                  <select
+                    value={mgmtOpts[optIdx]}
+                    onChange={e => {
+                      const next = [...mgmtOpts] as [string, string, string];
+                      next[optIdx] = e.target.value;
+                      setMgmtOpts(next);
+                    }}
+                    className="w-full appearance-none pl-3 pr-8 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs font-semibold text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  >
+                    {MANAGEMENT_OPTIONALS.map(o => (
+                      <option key={o.value} value={o.value}>{o.label}</option>
+                    ))}
+                  </select>
+                  <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400 pointer-events-none" />
+                </div>
+              );
+            }
+
+            // Humanities Optionals (indices 3, 4, 5)
+            if (gradeLevel !== 10 && stream === "humanities" && idx >= 3) {
+              const optIdx = idx - 3;
+              selector = (
+                <div className="relative">
+                  <select
+                    value={humOpts[optIdx]}
+                    onChange={e => {
+                      const next = [...humOpts] as [string, string, string];
+                      next[optIdx] = e.target.value;
+                      setHumOpts(next);
+                    }}
+                    className="w-full appearance-none pl-3 pr-8 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs font-semibold text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  >
+                    {HUMANITIES_OPTIONALS.map(o => (
+                      <option key={o.value} value={o.value}>{o.label}</option>
+                    ))}
+                  </select>
+                  <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400 pointer-events-none" />
+                </div>
+              );
+            }
+
+            // SEE Opt I (idx 5) & Opt II (idx 6)
+            if (gradeLevel === 10 && idx === 5) {
+              selector = (
+                <div className="relative">
+                  <select
+                    value={seeOpt1}
+                    onChange={e => setSeeOpt1(e.target.value)}
+                    className="w-full appearance-none pl-3 pr-8 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs font-semibold text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  >
+                    {SEE_OPT_I.map(o => (
+                      <option key={o.value} value={o.value}>{o.label}</option>
+                    ))}
+                  </select>
+                  <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400 pointer-events-none" />
+                </div>
+              );
+            }
+            if (gradeLevel === 10 && idx === 6) {
+              selector = (
+                <div className="relative">
+                  <select
+                    value={seeOpt2}
+                    onChange={e => setSeeOpt2(e.target.value)}
+                    className="w-full appearance-none pl-3 pr-8 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs font-semibold text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  >
+                    {SEE_OPT_II.map(o => (
+                      <option key={o.value} value={o.value}>{o.label}</option>
+                    ))}
+                  </select>
+                  <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400 pointer-events-none" />
+                </div>
+              );
+            }
+
+            return (
+              <SubjectRow
+                key={sub.id}
+                sub={sub}
+                mode={inputMode}
+                onChange={patch => updateEntry(sub.id, patch)}
+                selector={selector}
+              />
+            );
+          })}
+        </div>
+
+        {/* Live Result Panel */}
+        <ResultPanel subjects={subjects} mode={inputMode} gradeLevel={gradeLevel} />
 
         {/* GPA to Percentage Converter */}
         <GpaPercentageConverter />
 
-        {/* Comprehensive SEO Content Section */}
-        <article className="mt-12 border-t border-gray-200 pt-8 space-y-8 text-sm text-gray-700 leading-relaxed">
-          <div>
-            <h2 className="text-xl sm:text-2xl font-bold text-gray-900 mb-3">
-              Official NEB &amp; SEE Grading System in Nepal (Letter Grading Directive 2078)
-            </h2>
-            <p>
-              The National Examination Board (NEB) and the Curriculum Development Centre (CDC) of Nepal evaluate secondary education (SEE Class 10, Class 11, and Class 12) on a <strong>4.0 GPA scale</strong> with 8 distinct letter grades. According to the revised <em>Letter Grading Directive 2078</em>, students must obtain a minimum of <strong>35% marks in theory</strong> (26.25 marks out of 75) and <strong>40% marks in internal/practical</strong> (10 marks out of 25) separately to pass.
-            </p>
-          </div>
-
-          {/* Grading System Table */}
-          <div className="overflow-x-auto">
-            <table className="w-full text-xs border border-gray-200 rounded-xl overflow-hidden shadow-sm">
-              <thead className="bg-blue-50 text-gray-700">
-                <tr>
-                  <th className="px-3 py-2.5 text-left font-bold">Grade</th>
-                  <th className="px-3 py-2.5 text-center font-bold">Grade Point</th>
-                  <th className="px-3 py-2.5 text-center font-bold">Percentage Range</th>
-                  <th className="px-3 py-2.5 text-left font-bold">Achievement Level</th>
-                  <th className="px-3 py-2.5 text-left font-bold">Theory Min (75)</th>
-                  <th className="px-3 py-2.5 text-left font-bold">Practical Min (25)</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-100 bg-white">
-                {[
-                  ["A+", "4.0", "90% – 100%", "Outstanding (उत्कृष्ट)", "67.5 marks", "22.5 marks"],
-                  ["A",  "3.6", "80% – 89.9%", "Excellent (सर्वोत्कृष्ट)", "60.0 marks", "20.0 marks"],
-                  ["B+", "3.2", "70% – 79.9%", "Very Good (उत्तम)", "52.5 marks", "17.5 marks"],
-                  ["B",  "2.8", "60% – 69.9%", "Good (राम्रो)", "45.0 marks", "15.0 marks"],
-                  ["C+", "2.4", "50% – 59.9%", "Satisfactory (सन्तोषजनक)", "37.5 marks", "12.5 marks"],
-                  ["C",  "2.0", "40% – 49.9%", "Acceptable (ग्राह्य)", "30.0 marks", "10.0 marks"],
-                  ["D",  "1.6", "35% – 39.9%", "Basic (आधारभूत - Pass)", "26.25 marks (Pass)", "8.75 marks"],
-                  ["NG", "0.0", "Below 35%", "Non-Graded (अनुत्तीर्ण)", "< 26.25 marks", "< 10.0 marks"],
-                ].map(([gr, gp, pct, desc, tm, pm]) => (
-                  <tr key={gr} className={gr === "NG" ? "bg-red-50/50" : gr === "A+" ? "bg-green-50/30" : ""}>
-                    <td className="px-3 py-2.5 font-black text-gray-900">{gr}</td>
-                    <td className="px-3 py-2.5 text-center font-bold text-blue-600">{gp}</td>
-                    <td className="px-3 py-2.5 text-center">{pct}</td>
-                    <td className="px-3 py-2.5 font-medium text-gray-800">{desc}</td>
-                    <td className="px-3 py-2.5">{tm}</td>
-                    <td className="px-3 py-2.5">{pm}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-
-          <div>
-            <h3 className="text-lg font-bold text-gray-900 mb-2">
-              How to Calculate Subject GPA &amp; Overall GPA in Nepal
-            </h3>
-            <p>
-              In Nepal’s secondary education curriculum, every regular subject carries 100 full marks, split into <strong>75% external written examination</strong> and <strong>25% internal/practical evaluation</strong> (except Computer Science in Science Stream which is 50% theory and 50% practical).
-            </p>
-            <div className="bg-gray-50 border border-gray-200 rounded-xl p-4 my-3 font-mono text-xs text-gray-800 space-y-1">
-              <div><strong>Step 1:</strong> Subject GPA = (Theory GP × 75 + Practical GP × 25) ÷ 100</div>
-              <div><strong>Step 2:</strong> Final GPA = (Sum of all Subject GPAs) ÷ Number of Subjects</div>
+        {/* GEO / AI-Search Direct Answer + Reference Guide */}
+        <section className="mt-10 space-y-8 text-gray-700">
+          <div className="bg-gray-50 border border-gray-200 rounded-2xl p-5">
+            <div className="flex items-center gap-2 mb-2">
+              <Info className="w-4 h-4 text-blue-600" />
+              <h2 className="text-base font-bold text-gray-900">How NEB & SEE GPA Calculation Works in Nepal</h2>
             </div>
-            <p>
-              For example, if you achieve grade <strong>A (3.6)</strong> in Theory Physics and <strong>A+ (4.0)</strong> in Practical Physics, your Subject GPA will be: <code className="bg-gray-100 px-1.5 py-0.5 rounded text-blue-700">(3.6 × 75 + 4.0 × 25) ÷ 100 = 3.70 GPA</code>.
+            <p className="text-sm leading-relaxed text-gray-600">
+              Under the Curriculum Development Centre (CDC) and National Examinations Board (NEB) Letter Grading Directive, every subject is evaluated separately in Theory and Practical/Internal assessments. Students must score at least <strong>35% in Theory</strong> and <strong>40% in Practical</strong> to pass each subject. The final GPA is the credit-hour weighted average of all subject grade points on a 4.00 scale.
             </p>
           </div>
 
+          {/* Official Grading Scale Table */}
           <div>
-            <h3 className="text-lg font-bold text-gray-900 mb-2">
-              Minimum GPA Cutoffs for Higher Education Admissions in Nepal (2082/2083)
-            </h3>
-            <div className="overflow-x-auto">
-              <table className="w-full text-xs border border-gray-200 rounded-xl overflow-hidden shadow-sm">
-                <thead className="bg-gray-50 text-gray-700">
+            <div className="flex items-center gap-2 mb-3">
+              <BookOpen className="w-5 h-5 text-blue-600" />
+              <h2 className="text-lg font-bold text-gray-900">Official NEB & SEE Letter Grading Table</h2>
+            </div>
+            <div className="overflow-x-auto border border-gray-200 rounded-2xl">
+              <table className="w-full text-left text-xs sm:text-sm">
+                <thead className="bg-gray-50 text-gray-700 font-bold border-b border-gray-200">
                   <tr>
-                    <th className="px-3 py-2.5 text-left font-bold">Course / Faculty</th>
-                    <th className="px-3 py-2.5 text-left font-bold">Minimum Eligibility GPA</th>
-                    <th className="px-3 py-2.5 text-left font-bold">Competitive Cutoff / Notes</th>
+                    <th className="px-4 py-3">Percentage</th>
+                    <th className="px-4 py-3">Grade</th>
+                    <th className="px-4 py-3">Grade Point</th>
+                    <th className="px-4 py-3">75 Marks</th>
+                    <th className="px-4 py-3">50 Marks</th>
+                    <th className="px-4 py-3">Description</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-100 bg-white">
-                  {[
-                    ["MBBS / BDS (Medical - CEE)", "3.2 (B+) in Grade 12 PCB", "3.6+ needed for government scholarship seats"],
-                    ["IOE Engineering (TU Pulchowk, Thapathali)", "2.4 (B) in Grade 12 PCM", "3.2+ recommended; IOE entrance rank decides admission"],
-                    ["B.Sc. CSIT / BIT / BCA", "2.0 (C+) in Grade 12", "TU / KU entrance examination score required"],
-                    ["Chartered Accountancy (CA Nepal / India)", "2.4 (B) in Grade 12", "ICAN / ICAI foundation registration"],
-                    ["BBA / BBS / BHM (Management)", "2.0 (C+) in Grade 12", "CMAT score required for TU constituent colleges"],
-                    ["Science Stream in Grade 11 (after SEE)", "2.0 (C+) overall SEE GPA", "Min C+ in Science & Maths, D+ in English"],
-                    ["Management Stream in Grade 11 (after SEE)", "1.6 (D) overall SEE GPA", "Pass in all subjects"],
-                  ].map(([course, minGpa, note]) => (
-                    <tr key={course}>
-                      <td className="px-3 py-2 font-semibold text-gray-800">{course}</td>
-                      <td className="px-3 py-2 font-bold text-blue-600">{minGpa}</td>
-                      <td className="px-3 py-2 text-gray-500">{note}</td>
-                    </tr>
-                  ))}
+                  <tr><td className="px-4 py-2.5">90% – 100%</td><td className="px-4 py-2.5 font-bold text-emerald-700">A+</td><td className="px-4 py-2.5 font-semibold">4.0</td><td className="px-4 py-2.5">67.5 – 75</td><td className="px-4 py-2.5">45 – 50</td><td className="px-4 py-2.5">Outstanding</td></tr>
+                  <tr><td className="px-4 py-2.5">80% – 89%</td><td className="px-4 py-2.5 font-bold text-green-700">A</td><td className="px-4 py-2.5 font-semibold">3.6</td><td className="px-4 py-2.5">60 – 67.4</td><td className="px-4 py-2.5">40 – 44.9</td><td className="px-4 py-2.5">Excellent</td></tr>
+                  <tr><td className="px-4 py-2.5">70% – 79%</td><td className="px-4 py-2.5 font-bold text-blue-700">B+</td><td className="px-4 py-2.5 font-semibold">3.2</td><td className="px-4 py-2.5">52.5 – 59.9</td><td className="px-4 py-2.5">35 – 39.9</td><td className="px-4 py-2.5">Very Good</td></tr>
+                  <tr><td className="px-4 py-2.5">60% – 69%</td><td className="px-4 py-2.5 font-bold text-indigo-700">B</td><td className="px-4 py-2.5 font-semibold">2.8</td><td className="px-4 py-2.5">45 – 52.4</td><td className="px-4 py-2.5">30 – 34.9</td><td className="px-4 py-2.5">Good</td></tr>
+                  <tr><td className="px-4 py-2.5">50% – 59%</td><td className="px-4 py-2.5 font-bold text-yellow-700">C+</td><td className="px-4 py-2.5 font-semibold">2.4</td><td className="px-4 py-2.5">37.5 – 44.9</td><td className="px-4 py-2.5">25 – 29.9</td><td className="px-4 py-2.5">Satisfactory</td></tr>
+                  <tr><td className="px-4 py-2.5">40% – 49%</td><td className="px-4 py-2.5 font-bold text-orange-700">C</td><td className="px-4 py-2.5 font-semibold">2.0</td><td className="px-4 py-2.5">30 – 37.4</td><td className="px-4 py-2.5">20 – 24.9</td><td className="px-4 py-2.5">Acceptable</td></tr>
+                  <tr><td className="px-4 py-2.5">35% – 39%</td><td className="px-4 py-2.5 font-bold text-amber-700">D</td><td className="px-4 py-2.5 font-semibold">1.6</td><td className="px-4 py-2.5">26.25 – 29.9</td><td className="px-4 py-2.5">17.5 – 19.9</td><td className="px-4 py-2.5">Basic</td></tr>
+                  <tr><td className="px-4 py-2.5">Below 35%</td><td className="px-4 py-2.5 font-bold text-red-700">NG</td><td className="px-4 py-2.5 font-semibold">0.0</td><td className="px-4 py-2.5">&lt; 26.25</td><td className="px-4 py-2.5">&lt; 17.5</td><td className="px-4 py-2.5">Non-Graded</td></tr>
                 </tbody>
               </table>
             </div>
           </div>
 
+          {/* Minimum GPA Cutoffs */}
           <div>
-            <h3 className="text-lg font-bold text-gray-900 mb-2">
-              How to Boost Your NEB &amp; SEE GPA
-            </h3>
-            <ul className="list-disc list-inside space-y-1.5 text-gray-600">
-              <li><strong>Secure Full Marks in Practicals:</strong> Practical assessments represent 25% of your total marks. Scoring an A+ (4.0) in internal marks can raise your subject grade by an entire grade band.</li>
-              <li><strong>Practice with Past Year Questions (PYQs):</strong> Practicing official board exam questions familiarizes you with question patterns and marking schemes. Check out our <Link href="/pyqs" className="text-blue-600 font-semibold hover:underline">free NEB &amp; SEE PYQs</Link>.</li>
-              <li><strong>Focus on Chapter Revision Notes:</strong> Don't try to re-read textbooks before exams. Use concise <Link href="/notes" className="text-blue-600 font-semibold hover:underline">NEB revision notes</Link> to reinforce key concepts and formulas.</li>
-              <li><strong>Prepare for Government &amp; Banking Jobs:</strong> Practice typing speed with our <Link href="/tools/nepali-typing" className="text-blue-600 font-semibold hover:underline">Nepali Typing Practice</Link> and <Link href="/tools/english-typing" className="text-blue-600 font-semibold hover:underline">English Typing Speed Test</Link>.</li>
-            </ul>
-          </div>
-
-          <div>
-            <h2 className="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
-              <HelpCircle className="w-5 h-5 text-blue-600" />
-              Frequently Asked Questions (FAQ) — GPA Calculator Nepal
-            </h2>
-            <div className="space-y-3">
-              {FAQ_SCHEMA.mainEntity.map((qa, i) => (
-                <details key={i} className="bg-gray-50 border border-gray-200 rounded-xl p-4 group">
-                  <summary className="font-semibold text-sm text-gray-900 cursor-pointer list-none flex items-center justify-between select-none">
-                    {qa.name}
-                    <span className="text-gray-400 group-open:rotate-180 transition-transform text-lg leading-none select-none">+</span>
-                  </summary>
-                  <p className="mt-3 text-sm text-gray-600 leading-relaxed">{qa.acceptedAnswer.text}</p>
-                </details>
+            <div className="flex items-center gap-2 mb-3">
+              <Award className="w-5 h-5 text-blue-600" />
+              <h2 className="text-lg font-bold text-gray-900">Minimum GPA Needed for Higher Studies in Nepal</h2>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {[
+                { title: "MBBS / BDS / Nursing (CEE)", gpa: "2.4+ GPA (50% in PCB)", desc: "Class 12 Science with Biology, Chemistry & Physics." },
+                { title: "IOE Engineering (TU / KU / PU)", gpa: "2.4+ GPA (Min C in PCM)", desc: "Class 12 Science with Physics, Chemistry & Mathematics." },
+                { title: "BSc CSIT / BIT / BCA", gpa: "2.0+ GPA (C+ / C)", desc: "Open to Science & Management (with Math/CS) students." },
+                { title: "BBA / BBS / CA", gpa: "1.8 – 2.0+ GPA", desc: "Eligible across Science, Management, and Humanities streams." },
+              ].map(card => (
+                <div key={card.title} className="bg-white border border-gray-200 rounded-xl p-4">
+                  <div className="flex items-center justify-between gap-2 mb-1">
+                    <span className="text-sm font-bold text-gray-900">{card.title}</span>
+                    <CheckCircle className="w-4 h-4 text-emerald-500 shrink-0" />
+                  </div>
+                  <div className="text-xs font-bold text-blue-700 mb-1">{card.gpa}</div>
+                  <p className="text-xs text-gray-500">{card.desc}</p>
+                </div>
               ))}
             </div>
           </div>
-        </article>
+
+          {/* FAQs */}
+          <div>
+            <div className="flex items-center gap-2 mb-3">
+              <HelpCircle className="w-5 h-5 text-blue-600" />
+              <h2 className="text-lg font-bold text-gray-900">Frequently Asked Questions</h2>
+            </div>
+            <div className="space-y-3">
+              {FAQ_SCHEMA.mainEntity.map(q => (
+                <div key={q.name} className="bg-white border border-gray-200 rounded-xl p-4">
+                  <h3 className="text-sm font-bold text-gray-900 mb-1">{q.name}</h3>
+                  <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">{q.acceptedAnswer.text}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
       </div>
     </>
   );

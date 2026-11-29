@@ -46,6 +46,11 @@
     { "source": "/tools/attendance-calculator","destination": "/api/index" },
     { "source": "/tools/gpa-calculator",       "destination": "/api/index" },
     { "source": "/tools/:path*",               "destination": "/api/index" },
+    { "source": "/gpa-calculator",             "destination": "/api/index" },
+    { "source": "/nepali-typing",              "destination": "/api/index" },
+    { "source": "/hindi-typing",               "destination": "/api/index" },
+    { "source": "/english-typing",             "destination": "/api/index" },
+    { "source": "/typing-practice",            "destination": "/api/index" },
 
     { "source": "/notes",   "destination": "/api/index" },
     { "source": "/pyqs",    "destination": "/api/index" },
