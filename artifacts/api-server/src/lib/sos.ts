@@ -130,7 +130,7 @@ const TIMEOUT_COOLDOWN_MS   = 60_000;          // Ignored (distracted) → 60 s 
 const GOOD_SAMARITAN_MS     = 7 * 60_000;      // Helper accepted → 7 min grace
 const WAITING_QUEUE_TTL_MS  = 5 * 60_000;      // 5 min (was 90 s — far too short)
 const DISCONNECT_GC_MS      = 2 * 60_000;
-const MAX_ROUNDS            = 6;               // R1-R3 same grade, R4 adjacent, R5 senior, R6 all online
+const MAX_ROUNDS            = 5;               // R1-R2 same grade, R3 adjacent, R4 senior, R5 all opted-in online
 // NEWCOMER_GRACE_MS removed so new users can receive and offer help immediately
 
 // Round 1 performance thresholds (defines "Top Performer")
@@ -244,7 +244,8 @@ function broadcastOnlineCounts(io: SocketServer): void {
 
 function computeScore(user: ActiveUser, subject: string): number {
   const mastery = user.subjectMastery[subject.toLowerCase()] ?? 0;
-  return (user.todayStudyMinutes * 0.4) + (user.streakDays * 0.3) + (mastery * 0.3);
+  const idleBonus = user.currentStatus === "idle" ? 15 : 0;
+  return (mastery * 0.45) + (user.todayStudyMinutes * 0.3) + (user.streakDays * 0.25) + idleBonus;
 }
 
 // ── ID generator ───────────────────────────────────────────────────────────────
@@ -296,39 +297,43 @@ function findRoundCandidates(
     if (excluded.has(user.uid)) continue;
     if (!user.socketId) continue; // offline
 
+    // Always respect user consent, focus mode (pomodoro), active sessions, and cooldowns
+    if (!user.allowNotifications) continue;
+    if (
+      user.currentStatus === "busy_helping" ||
+      user.currentStatus === "in_sos_popup" ||
+      user.currentStatus === "pomodoro"
+    ) {
+      continue;
+    }
+    if (user.cooldownUntil !== null && Date.now() < user.cooldownUntil) continue;
+
     const userGrade = parseGrade(user.grade);
     const userGradeNum = Number(userGrade);
 
     // Round-specific grade matching
-    if (round <= 3) {
+    if (round <= 2) {
       // Strict same grade
       if (userGrade !== grade) continue;
-    } else if (round === 4) {
+    } else if (round === 3) {
       // Adjacent grades
       const adj = getAdjacentGrades(grade);
       if (!adj.includes(userGrade)) continue;
-    } else if (round === 5) {
+    } else if (round === 4) {
       // Higher / senior grades
       if (userGradeNum <= gradeNum) continue;
     }
-    // Round 6: any active user on the platform!
-
-    // Per-round availability filters
-    if (round === 1 || round === 2 || round === 4 || round === 5) {
-      if (!user.allowNotifications) continue;
-      if (user.currentStatus === "busy_helping" || user.currentStatus === "in_sos_popup") continue;
-      if (user.cooldownUntil !== null && Date.now() < user.cooldownUntil) continue;
-    } else {
-      // Round 3 (same grade fallback) and Round 6 (global fallback)
-      if (user.currentStatus === "busy_helping" || user.currentStatus === "in_sos_popup") continue;
-    }
+    // Round 5: any opted-in available user online
 
     pool.push(user);
   }
 
   if (round === 1) {
     const highPerformers = pool.filter(
-      u => u.todayStudyMinutes >= R1_MIN_STUDY_MINS || u.streakDays >= R1_MIN_STREAK,
+      u =>
+        u.todayStudyMinutes >= R1_MIN_STUDY_MINS ||
+        u.streakDays >= R1_MIN_STREAK ||
+        (u.subjectMastery[subject.toLowerCase()] ?? 0) >= 50,
     );
     if (highPerformers.length === 0) return [];
     return highPerformers
@@ -336,7 +341,9 @@ function findRoundCandidates(
       .slice(0, 3);
   }
 
-  return pool.sort(() => Math.random() - 0.5).slice(0, 3);
+  return pool
+    .sort((a, b) => computeScore(b, subject) - computeScore(a, subject))
+    .slice(0, 3);
 }
 
 // ── Dispatch helpers ───────────────────────────────────────────────────────────
@@ -465,7 +472,16 @@ function enterWaitingQueue(io: SocketServer, req: SosRequest | { requestId: stri
  */
 function tryFlushWaitingQueue(io: SocketServer, newUid: string): void {
   const newUser = activeUsers.get(newUid);
-  if (!newUser || !newUser.socketId) return;
+  if (
+    !newUser ||
+    !newUser.socketId ||
+    !newUser.allowNotifications ||
+    newUser.currentStatus === "pomodoro" ||
+    newUser.currentStatus === "busy_helping" ||
+    newUser.currentStatus === "in_sos_popup"
+  ) {
+    return;
+  }
 
   for (const [requestId, wReq] of waitingQueue) {
     if (wReq.requesterUid === newUid) continue;

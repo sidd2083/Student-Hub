@@ -64,28 +64,13 @@ export function SosPopup({ request }: { request: SosIncomingRequest }) {
     return () => cancelAnimationFrame(raf1);
   }, []);
 
-  // ── Beeping ───────────────────────────────────────────────────────────────
+  // ── Gentle single chime on arrival (non-irritating) ───────────────────────
   useEffect(() => {
     playBeep(false);
-    beepIntervalRef.current = setInterval(() => {
-      playBeep(urgentRef.current);
-      if (urgentRef.current) setPulseKey(k => k + 1);
-    }, urgentRef.current ? 550 : 900);
     return () => {
       if (beepIntervalRef.current) clearInterval(beepIntervalRef.current);
     };
   }, []);
-
-  useEffect(() => {
-    if (secondsLeft <= 10 && !urgentRef.current) {
-      urgentRef.current = true;
-      if (beepIntervalRef.current) clearInterval(beepIntervalRef.current);
-      beepIntervalRef.current = setInterval(() => {
-        playBeep(true);
-        setPulseKey(k => k + 1);
-      }, 500);
-    }
-  }, [secondsLeft]);
 
   // ── Countdown ─────────────────────────────────────────────────────────────
   useEffect(() => {
@@ -96,7 +81,6 @@ export function SosPopup({ request }: { request: SosIncomingRequest }) {
             autoRejectedRef.current = true;
             stopAll();
             setPhase("leaving");
-            setTimeout(() => rejectSos(request.requestId), 280);
           }
           return 0;
         }
@@ -104,7 +88,7 @@ export function SosPopup({ request }: { request: SosIncomingRequest }) {
       });
     }, 1000);
     return () => { if (timerRef.current) clearInterval(timerRef.current); };
-  }, [request.requestId, rejectSos]);
+  }, [request.requestId]);
 
   function stopAll() {
     if (timerRef.current)        clearInterval(timerRef.current);
@@ -138,16 +122,6 @@ export function SosPopup({ request }: { request: SosIncomingRequest }) {
 
   const popup = (
     <>
-      {/* Soft backdrop */}
-      <div
-        className="fixed inset-0 z-[9995] pointer-events-none"
-        style={{
-          background: "radial-gradient(ellipse at bottom right, rgba(0,0,0,0.3) 0%, rgba(0,0,0,0.1) 100%)",
-          opacity: isVisible ? 1 : 0,
-          transition: "opacity 0.35s ease",
-        }}
-      />
-
       {/*
         Wrapper:
         Mobile  → full-width, 12px from each side, 12px from bottom

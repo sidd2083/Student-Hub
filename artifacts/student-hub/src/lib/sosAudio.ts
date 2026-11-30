@@ -29,21 +29,29 @@ export function prewarmAudio(): void {
 }
 
 export function playBeep(urgent: boolean): void {
+  try {
+    if (localStorage.getItem("sh_allow_notifications") === "false") return;
+  } catch {}
   const ctx = getAudioCtx();
   if (!ctx) return;
   const play = () => {
     try {
-      const osc  = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.type = "sine";
-      osc.frequency.value = urgent ? 1040 : 880;
-      gain.gain.setValueAtTime(0, ctx.currentTime);
-      gain.gain.linearRampToValueAtTime(0.22, ctx.currentTime + 0.015);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + (urgent ? 0.12 : 0.18));
-      osc.start(ctx.currentTime);
-      osc.stop(ctx.currentTime + 0.22);
+      const now = ctx.currentTime;
+      const notes = urgent ? [880] : [587.33, 783.99];
+      notes.forEach((freq, i) => {
+        const osc  = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.type = "sine";
+        osc.frequency.value = freq;
+        const start = now + i * 0.11;
+        gain.gain.setValueAtTime(0, start);
+        gain.gain.linearRampToValueAtTime(0.12, start + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + 0.24);
+        osc.start(start);
+        osc.stop(start + 0.26);
+      });
     } catch {}
   };
   if (ctx.state === "running") {
