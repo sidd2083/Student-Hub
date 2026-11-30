@@ -508,13 +508,6 @@ const STATIC_META: Record<string, StaticPageMeta> = {
       ],
     },
   },
-  "/gpa-calculator": {
-    title: "GPA Calculator Nepal — Class 10 (SEE), 11 & 12 NEB Free",
-    description: "Calculate your exact SEE Class 10, NEB Class 11 & Class 12 GPA in seconds. Enter marks or letter grades for Science & Management. 100% free & accurate.",
-    canonical: `${SITE_URL}/tools/gpa-calculator`,
-    keywords: "gpa calculator nepal, gpa calculator class 12, gpa calculator class 10, see gpa calculator, gpa calculator for class 11, neb gpa calculator",
-    ogType: "website",
-  },
   "/tools/nepali-typing": {
     title: "नेपाली टाइपिंग अभ्यास — Free Nepali Typing Practice & Speed Test",
     description: "Practice नेपाली टाइपिंग (Nepali Typing) online free like Typeshala. Test WPM & accuracy for Lok Sewa with live keyboard, hand guide & paragraph drills.",
@@ -553,20 +546,6 @@ const STATIC_META: Record<string, StaticPageMeta> = {
       ],
     },
   },
-  "/nepali-typing": {
-    title: "Nepali Typing Practice Online Free — Typeshala Unicode & Lok Sewa Speed Test",
-    description: "Practice Nepali typing online free like Typeshala. Test your WPM & accuracy for Lok Sewa Aayog with live Devanagari keyboard, finger guide & paragraph drills.",
-    canonical: `${SITE_URL}/tools/nepali-typing`,
-    keywords: "nepali typing practice, typeshala online, nepali typing test, lok sewa typing test",
-    ogType: "website",
-  },
-  "/typing-practice": {
-    title: "Nepali, Hindi & English Typing Practice Online Free — WPM Speed Test",
-    description: "Practice Nepali, Hindi & English typing online free. Switch between word drills and full paragraphs with live keyboard, hand guide, WPM & accuracy stats.",
-    canonical: `${SITE_URL}/tools/nepali-typing`,
-    keywords: "typing practice online, nepali typing practice, hindi typing practice, uppsc typing practice, upsc typing practice, english typing test",
-    ogType: "website",
-  },
   "/tools/hindi-typing": {
     title: "Hindi Typing Practice Online Free (हिंदी टाइपिंग) — SSC, UPPSC & UPSC",
     description: "Free Hindi typing practice (हिंदी टाइपिंग अभ्यास) on Mangal Inscript for SSC CGL, CHSL, UPPSC, UPSC & CPCT. Live keyboard, finger guide, WPM & accuracy stats.",
@@ -596,50 +575,6 @@ const STATIC_META: Record<string, StaticPageMeta> = {
         },
       ],
     },
-  },
-  "/hindi-typing": {
-    title: "Hindi Typing Practice Online Free — SSC, UPPSC, UPSC & CPCT Speed Test",
-    description: "Practice Hindi typing online free (Mangal Inscript) for SSC CGL, CHSL, UPPSC, UPSC & CPCT exams. Live WPM, accuracy %, real keyboard & finger guide.",
-    canonical: `${SITE_URL}/tools/hindi-typing`,
-    keywords: "hindi typing practice, uppsc typing practice, upsc typing practice, ssc typing test, mangal inscript typing",
-    ogType: "website",
-  },
-  "/tools/english-typing": {
-    title: "English Typing Practice Online Free — Lok Sewa, SSC & Banking WPM Speed Test",
-    description: "Free English typing practice & WPM speed test for Lok Sewa, SSC, UPPSC, UPSC & banking exams. Practice word drills & paragraphs with real keyboard & finger guide.",
-    canonical: `${SITE_URL}/tools/english-typing`,
-    keywords: "english typing practice, english typing test, english typing speed test, ssc english typing, lok sewa english typing test, wpm test online",
-    ogType: "website",
-    structuredData: {
-      "@context": "https://schema.org",
-      "@graph": [
-        {
-          "@type": "SoftwareApplication",
-          "@id": `${SITE_URL}/tools/english-typing`,
-          name: "English Typing Practice Online Free — WPM Speed Test",
-          applicationCategory: "EducationApplication",
-          operatingSystem: "Web Browser",
-          url: `${SITE_URL}/tools/english-typing`,
-          description: "Free English typing practice and WPM speed test with real keyboard display, hand guide, word drills, and paragraph tests.",
-          offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-        },
-        {
-          "@type": "BreadcrumbList",
-          itemListElement: [
-            { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
-            { "@type": "ListItem", position: 2, name: "Tools", item: `${SITE_URL}/tools` },
-            { "@type": "ListItem", position: 3, name: "English Typing Practice", item: `${SITE_URL}/tools/english-typing` },
-          ],
-        },
-      ],
-    },
-  },
-  "/english-typing": {
-    title: "English Typing Practice Online Free — WPM Speed Test",
-    description: "Free English typing practice & WPM speed test for Lok Sewa, SSC, UPPSC & banking exams. Word drills, paragraphs, live keyboard & finger guide.",
-    canonical: `${SITE_URL}/tools/english-typing`,
-    keywords: "english typing practice, english typing test, wpm typing test",
-    ogType: "website",
   },
   "/tools/attendance-calculator": {
     title: "Bunk Calculator — Free Attendance Calculator | How Many Classes Can I Miss? India & Worldwide",

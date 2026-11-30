@@ -328,7 +328,7 @@ export default function Home() {
           </Link>
 
           {/* English Typing Practice */}
-          <Link href="/tools/english-typing" aria-label="Free English Typing Practice and Speed Test — Lok Sewa Government Job">
+          <Link href="/tools/hindi-typing" aria-label="Free Hindi & English Typing Practice — SSC, UPPSC, UPSC & CPCT">
             <article className="group bg-white rounded-2xl border border-gray-100 shadow-sm p-5 hover:shadow-md hover:border-blue-100 hover:-translate-y-0.5 transition-all cursor-pointer h-full">
               <div className="flex items-start gap-4">
                 <div className="w-11 h-11 bg-blue-50 rounded-xl flex items-center justify-center flex-shrink-0" aria-hidden="true">
@@ -336,7 +336,7 @@ export default function Home() {
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-1">
-                    <h3 className="font-semibold text-gray-900 text-sm">English Typing Practice</h3>
+                    <h3 className="font-semibold text-gray-900 text-sm">Hindi &amp; English Typing</h3>
                     <span className="text-[10px] font-semibold px-1.5 py-0.5 bg-blue-50 text-blue-600 rounded-full border border-blue-100">Free</span>
                   </div>
                   <p className="text-xs text-gray-500 leading-snug mb-3">Free English typing speed test with unlimited words. Animated QWERTY hand guide, real-time WPM &amp; accuracy. Government job, Lok Sewa, banking exam typing test.</p>

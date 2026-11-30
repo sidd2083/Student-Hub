@@ -48,7 +48,6 @@ const GpaCalculator       = lazy(() => import("@/pages/GpaCalculator"));
 const AttendanceCalculator = lazy(() => import("@/pages/AttendanceCalculator"));
 const NepaliTyping        = lazy(() => import("@/pages/NepaliTyping"));
 const HindiTyping         = lazy(() => import("@/pages/HindiTyping"));
-const EnglishTyping       = lazy(() => import("@/pages/EnglishTyping"));
 const Badges              = lazy(() => import("@/pages/Badges"));
 const PartnerCreators     = lazy(() => import("@/pages/PartnerCreators"));
 const SiddhantProfile     = lazy(() => import("@/pages/SiddhantProfile"));
@@ -155,15 +154,15 @@ function AppRoutes() {
         <Route path="/notes"     component={Notes} />
         <Route path="/pyqs"      component={Pyqs} />
         <Route path="/tools/gpa-calculator"        component={GpaCalculator} />
-        <Route path="/gpa-calculator"              component={GpaCalculator} />
+        <Route path="/gpa-calculator">{() => <Redirect to="/tools/gpa-calculator" replace />}</Route>
         <Route path="/tools/attendance-calculator" component={AttendanceCalculator} />
         <Route path="/tools/nepali-typing"         component={NepaliTyping} />
-        <Route path="/nepali-typing"               component={NepaliTyping} />
+        <Route path="/nepali-typing">{() => <Redirect to="/tools/nepali-typing" replace />}</Route>
         <Route path="/tools/hindi-typing"          component={HindiTyping} />
-        <Route path="/hindi-typing"                component={HindiTyping} />
-        <Route path="/tools/english-typing"        component={EnglishTyping} />
-        <Route path="/english-typing"              component={EnglishTyping} />
-        <Route path="/typing-practice"             component={NepaliTyping} />
+        <Route path="/hindi-typing">{() => <Redirect to="/tools/hindi-typing" replace />}</Route>
+        <Route path="/tools/english-typing">{() => <Redirect to="/tools/nepali-typing" replace />}</Route>
+        <Route path="/english-typing">{() => <Redirect to="/tools/nepali-typing" replace />}</Route>
+        <Route path="/typing-practice">{() => <Redirect to="/tools/nepali-typing" replace />}</Route>
         <Route path="/tools"     component={Tools} />
         <Route path="/about"     component={About} />
         <Route path="/contact"   component={Contact} />

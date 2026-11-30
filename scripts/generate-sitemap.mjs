@@ -69,9 +69,7 @@ const STATIC_URLS = [
   { loc: `${SITE_URL}/tools/gpa-calculator`,        priority: "1.0",  changefreq: "weekly"  },
   { loc: `${SITE_URL}/tools/attendance-calculator`, priority: "1.0",  changefreq: "weekly"  },
   { loc: `${SITE_URL}/tools/nepali-typing`,         priority: "1.0",  changefreq: "weekly"  },
-  { loc: `${SITE_URL}/tools/english-typing`,        priority: "1.0",  changefreq: "weekly"  },
   { loc: `${SITE_URL}/tools/hindi-typing`,          priority: "1.0",  changefreq: "weekly"  },
-  { loc: `${SITE_URL}/typing-practice`,             priority: "1.0",  changefreq: "weekly"  },
   { loc: `${SITE_URL}/about`,                       priority: "0.60", changefreq: "monthly" },
   { loc: `${SITE_URL}/contact`,                     priority: "0.50", changefreq: "monthly" },
   { loc: `${SITE_URL}/privacy`,                     priority: "0.40", changefreq: "yearly"  },
@@ -92,12 +90,10 @@ const ROBOTS = [
   "Allow: /tools/gpa-calculator",
   "Allow: /tools/attendance-calculator",
   "Allow: /tools/nepali-typing",
-  "Allow: /tools/english-typing",
   "Allow: /tools/hindi-typing",
   "Allow: /hindi-typing",
   "Allow: /gpa-calculator",
   "Allow: /nepali-typing",
-  "Allow: /english-typing",
   "Allow: /typing-practice",
   "Allow: /about",
   "Allow: /contact",
@@ -122,7 +118,7 @@ const ROBOTS = [
   "Disallow: /badges",
   "Disallow: /ai",
   "",
-  `Sitemap: ${SITE_URL}/sitemap-index.xml`,
+  `Sitemap: ${SITE_URL}/sitemap.xml`,
 ].join("\n");
 
 async function generate() {

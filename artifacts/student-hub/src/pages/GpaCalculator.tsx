@@ -618,6 +618,19 @@ const BREADCRUMB_SCHEMA = {
   ],
 };
 
+const HOWTO_SCHEMA = {
+  "@context": "https://schema.org",
+  "@type": "HowTo",
+  name: "How to Calculate NEB & SEE GPA in Nepal",
+  description: "Step-by-step guide to calculate your Class 10 (SEE), Class 11, or Class 12 NEB GPA using marks or letter grades.",
+  step: [
+    { "@type": "HowToStep", name: "Select Your Class", text: "Choose Class 10 (SEE), Class 11 (NEB), or Class 12 (NEB) at the top of the calculator." },
+    { "@type": "HowToStep", name: "Choose Input Method & Stream", text: "Toggle between By Marks (Exact) or By Letter Grade, and pick Science (Biology or Computer Science), Management, or Humanities." },
+    { "@type": "HowToStep", name: "Enter Marks or Grades", text: "Enter your Theory and Practical/Internal marks or grades for each subject." },
+    { "@type": "HowToStep", name: "View Instant GPA & Percentage", text: "Your exact credit-hour weighted GPA, letter grade, division, and approximate percentage appear automatically." },
+  ],
+};
+
 // ── Main Component ────────────────────────────────────────────────────────────
 export default function GpaCalculator() {
   const [gradeLevel, setGradeLevel] = useState<GradeLevel>(12);
@@ -785,6 +798,7 @@ export default function GpaCalculator() {
 
         <link rel="canonical" href="https://www.studenthubnp.com/tools/gpa-calculator" />
         <script type="application/ld+json">{JSON.stringify(FAQ_SCHEMA)}</script>
+        <script type="application/ld+json">{JSON.stringify(HOWTO_SCHEMA)}</script>
         <script type="application/ld+json">{JSON.stringify(WEBAPP_SCHEMA)}</script>
         <script type="application/ld+json">{JSON.stringify(BREADCRUMB_SCHEMA)}</script>
       </Helmet>
@@ -1151,6 +1165,40 @@ export default function GpaCalculator() {
                 </tbody>
               </table>
             </div>
+          </div>
+
+          {/* GPA to Percentage Quick Reference Table */}
+          <div>
+            <h2 className="text-lg font-bold text-gray-900 mb-3">GPA to Percentage Chart (NEB &amp; SEE Nepal)</h2>
+            <div className="overflow-x-auto border border-gray-200 rounded-2xl">
+              <table className="w-full text-left text-xs sm:text-sm">
+                <thead className="bg-gray-50 text-gray-700 font-bold border-b border-gray-200">
+                  <tr>
+                    <th className="px-4 py-2.5">GPA Range</th>
+                    <th className="px-4 py-2.5">Equivalent Percentage</th>
+                    <th className="px-4 py-2.5">Letter Grade</th>
+                    <th className="px-4 py-2.5">Division</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-100 bg-white">
+                  <tr><td className="px-4 py-2 font-semibold">3.61 – 4.00</td><td className="px-4 py-2">90% – 100%</td><td className="px-4 py-2 font-bold text-emerald-700">A+</td><td className="px-4 py-2">Distinction</td></tr>
+                  <tr><td className="px-4 py-2 font-semibold">3.21 – 3.60</td><td className="px-4 py-2">80% – 89.9%</td><td className="px-4 py-2 font-bold text-green-700">A</td><td className="px-4 py-2">First Division</td></tr>
+                  <tr><td className="px-4 py-2 font-semibold">2.81 – 3.20</td><td className="px-4 py-2">70% – 79.9%</td><td className="px-4 py-2 font-bold text-blue-700">B+</td><td className="px-4 py-2">First Division</td></tr>
+                  <tr><td className="px-4 py-2 font-semibold">2.41 – 2.80</td><td className="px-4 py-2">60% – 69.9%</td><td className="px-4 py-2 font-bold text-indigo-700">B</td><td className="px-4 py-2">Second Division</td></tr>
+                  <tr><td className="px-4 py-2 font-semibold">2.01 – 2.40</td><td className="px-4 py-2">50% – 59.9%</td><td className="px-4 py-2 font-bold text-yellow-700">C+</td><td className="px-4 py-2">Second Division</td></tr>
+                  <tr><td className="px-4 py-2 font-semibold">1.61 – 2.00</td><td className="px-4 py-2">40% – 49.9%</td><td className="px-4 py-2 font-bold text-orange-700">C</td><td className="px-4 py-2">Third Division</td></tr>
+                  <tr><td className="px-4 py-2 font-semibold">1.60</td><td className="px-4 py-2">35% – 39.9%</td><td className="px-4 py-2 font-bold text-amber-700">D</td><td className="px-4 py-2">Basic Pass</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* What is NG */}
+          <div className="bg-amber-50/60 border border-amber-200 rounded-2xl p-5">
+            <h2 className="text-base font-bold text-gray-900 mb-1.5">What is NG (Non-Graded) in NEB &amp; SEE Results?</h2>
+            <p className="text-xs sm:text-sm text-gray-700 leading-relaxed">
+              Under the Letter Grading Directive 2078, a student receives <strong>NG (Non-Graded)</strong> if they score below <strong>35% in Theory</strong> (less than 26.25 out of 75, or 17.5 out of 50) OR below <strong>40% in Practical/Internal</strong> (less than 10 out of 25, or 20 out of 50). When a subject is marked NG, the overall marksheet shows NG until the student clears that subject in the NEB Grade Improvement (supplementary) exam.
+            </p>
           </div>
 
           {/* Minimum GPA Cutoffs */}

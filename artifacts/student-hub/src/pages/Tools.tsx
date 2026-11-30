@@ -30,8 +30,8 @@ const TOOLS_ITEMLIST_SCHEMA = {
     },
     {
       "@type": "ListItem", position: 4,
-      name: "English Typing Practice Online — Government Job Typing Test Nepal",
-      url: "https://www.studenthubnp.com/tools/english-typing",
+      name: "Hindi Typing Practice Online — SSC, UPPSC, UPSC & CPCT Speed Test",
+      url: "https://www.studenthubnp.com/tools/hindi-typing",
       description: "Free English typing speed test for Nepal government job exams, Lok Sewa Aayog, banking, and civil service recruitment. Real-time WPM and accuracy tracking.",
     },
   ],
@@ -78,14 +78,14 @@ const tools = [
     cta: "Practice Nepali Typing",
   },
   {
-    href: "/tools/english-typing",
+    href: "/tools/hindi-typing",
     icon: Globe,
     color: "bg-purple-50 text-purple-600",
     badge: "Govt Job",
     badgeColor: "bg-purple-100 text-purple-700",
-    title: "English Typing Test",
+    title: "Hindi Typing Practice",
     desc: "Free English typing speed test for government job exams, Lok Sewa Aayog, banking recruitment and civil service positions. WPM + accuracy tracked.",
-    cta: "Start English Typing",
+    cta: "Practice Hindi Typing",
   },
 ];
 

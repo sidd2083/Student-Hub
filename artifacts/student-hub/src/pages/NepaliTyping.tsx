@@ -616,9 +616,9 @@ export function TypingPractice({
     }
     if (lang === "english") {
       return {
-        title: "English Typing Practice Online Free — Lok Sewa, SSC & Banking WPM Test",
-        desc: "Boost your English typing speed online free for government & banking exams. Practice word drills or full paragraphs with live keyboard, finger guide & WPM stats.",
-        canonical: "https://www.studenthubnp.com/tools/english-typing",
+        title: "English, Nepali & Hindi Typing Practice Online Free — WPM Speed Test",
+        desc: "Boost your English, Nepali & Hindi typing speed online free for Lok Sewa, SSC, UPPSC & UPSC exams. Practice word drills or paragraphs with live keyboard & finger guide.",
+        canonical: "https://www.studenthubnp.com/tools/nepali-typing",
       };
     }
     return {
@@ -956,10 +956,10 @@ export function TypingPractice({
             </div>
             <div className="bg-gray-50 border border-gray-200 rounded-2xl p-5">
               <h2 className="text-base font-bold text-gray-900 mb-2">
-                Hindi Typing Practice (हिंदी टाइपिंग) for SSC, UPPSC &amp; UPSC
+                Hindi Typing Practice (हिंदी टाइपिंग) for SSC, UPPSC, UPSC &amp; CPCT
               </h2>
               <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
-                Switch to <strong>Hindi</strong> above to practice <strong>Mangal Inscript</strong> typing for <strong>SSC CGL, CHSL, UPPSC, UPSC, High Court, and CPCT</strong> skill tests. Build speed from 15 to 40+ WPM with Easy, Medium, and Hard government exam passages and instant error tracking.
+                Switch to <strong>Hindi</strong> above to practice <strong>Mangal Inscript</strong> typing for <strong>SSC CGL DEST (8,000 KDPH), SSC CHSL, UPPSC RO/ARO, UPSC, High Court, and MP CPCT</strong> skill tests. Build speed from 15 to 40+ WPM with Easy, Medium, and Hard government exam passages and instant error tracking.
               </p>
             </div>
           </div>
