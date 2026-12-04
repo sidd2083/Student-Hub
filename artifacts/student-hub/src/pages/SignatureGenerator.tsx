@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from "react";
 import { Helmet } from "react-helmet-async";
 import { Link } from "wouter";
 import { PenTool, Undo2, Trash2, CheckCircle2, Download, Type } from "lucide-react";
+import { ToolsFooterLinks } from "@/components/ToolsFooterLinks";
 
 type Mode = "draw" | "type";
 
@@ -37,6 +38,46 @@ const FAQ_SCHEMA = {
         text: "Yes. After confirming your signature, you can download either a Transparent PNG for PDFs/Word documents or a White Background JPG/PNG suitable for Lok Sewa, SSC, UPSC, and university online application portals.",
       },
     },
+  ],
+};
+
+const HOWTO_SCHEMA = {
+  "@context": "https://schema.org",
+  "@type": "HowTo",
+  name: "How to Create a Digital Signature Online",
+  description: "Draw or type a clean digital signature and download as transparent PNG or white JPG.",
+  step: [
+    { "@type": "HowToStep", name: "Draw or Type Signature", text: "Use Draw mode with mouse/touch/stylus or switch to Type mode and pick a cursive style." },
+    { "@type": "HowToStep", name: "Refine with Undo & Color", text: "Choose black or blue ink, adjust pen thickness, and use Undo or Clear if needed." },
+    { "@type": "HowToStep", name: "Confirm Signature", text: "Click Confirm Signature to auto-crop extra whitespace and inspect the clean preview." },
+    { "@type": "HowToStep", name: "Download PNG or JPG", text: "Download a Transparent PNG for PDFs or White JPG for Lok Sewa, SSC, and UPSC portals." },
+  ],
+};
+
+const WEBAPP_SCHEMA = {
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  name: "Digital Signature Generator Online Free",
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Web Browser",
+  url: "https://www.studenthubnp.com/tools/signature-generator",
+  description: "Free online Digital Signature Generator. Draw or type your signature, undo or clear anytime, confirm preview, and export transparent PNG or white JPG.",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  featureList: [
+    "Smooth touch & mouse signature pad with Undo and Clear",
+    "Type-to-signature cursive generator",
+    "Auto-crop whitespace on confirmation",
+    "Transparent PNG & White JPG downloads",
+  ],
+};
+
+const BREADCRUMB_SCHEMA = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: "Home", item: "https://www.studenthubnp.com" },
+    { "@type": "ListItem", position: 2, name: "Tools", item: "https://www.studenthubnp.com/tools" },
+    { "@type": "ListItem", position: 3, name: "Digital Signature Generator", item: "https://www.studenthubnp.com/tools/signature-generator" },
   ],
 };
 
@@ -219,8 +260,18 @@ export default function SignatureGenerator() {
           name="keywords"
           content="digital signature generator, online signature maker free, draw signature online, transparent png signature maker, electronic signature creator, signature generator for pdf, ssc upsc signature maker, lok sewa digital signature"
         />
+        <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large" />
+        <meta property="og:type" content="website" />
+        <meta property="og:title" content="Digital Signature Generator Online Free — Draw &amp; Download PNG" />
+        <meta property="og:description" content="Draw or type your signature online, confirm the clean cropped preview, and download transparent PNG or white JPG instantly." />
+        <meta property="og:url" content="https://www.studenthubnp.com/tools/signature-generator" />
+        <meta property="og:image" content="https://www.studenthubnp.com/opengraph.jpg" />
+        <meta name="twitter:card" content="summary_large_image" />
         <link rel="canonical" href="https://www.studenthubnp.com/tools/signature-generator" />
         <script type="application/ld+json">{JSON.stringify(FAQ_SCHEMA)}</script>
+        <script type="application/ld+json">{JSON.stringify(HOWTO_SCHEMA)}</script>
+        <script type="application/ld+json">{JSON.stringify(WEBAPP_SCHEMA)}</script>
+        <script type="application/ld+json">{JSON.stringify(BREADCRUMB_SCHEMA)}</script>
       </Helmet>
 
       <div className="max-w-3xl mx-auto px-4 sm:px-6 py-8">
@@ -387,6 +438,8 @@ export default function SignatureGenerator() {
             </div>
           ))}
         </section>
+
+        <ToolsFooterLinks currentPath="/tools/signature-generator" />
       </div>
     </>
   );

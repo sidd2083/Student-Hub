@@ -2,6 +2,7 @@ import { useState, useMemo } from "react";
 import { Helmet } from "react-helmet-async";
 import { Link } from "wouter";
 import { CalendarCheck, AlertTriangle, CheckCircle, XCircle, Plus, Trash2, Globe } from "lucide-react";
+import { ToolsFooterLinks } from "@/components/ToolsFooterLinks";
 
 const FAQ_SCHEMA = {
   "@context": "https://schema.org",
@@ -423,6 +424,8 @@ export default function AttendanceCalculator() {
             </div>
           </div>
         </section>
+
+        <ToolsFooterLinks currentPath="/tools/attendance-calculator" />
       </div>
     </>
   );

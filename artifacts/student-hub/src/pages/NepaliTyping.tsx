@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import { Helmet } from "react-helmet-async";
 import { Link } from "wouter";
 import { RotateCcw, Keyboard, Eye, EyeOff, Trophy, CheckCircle2 } from "lucide-react";
+import { ToolsFooterLinks } from "@/components/ToolsFooterLinks";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 export type TypingLanguage = "nepali" | "hindi" | "english";
@@ -1032,6 +1033,8 @@ export function TypingPractice({
             </div>
           </div>
         </section>
+
+        <ToolsFooterLinks currentPath={lang === "hindi" ? "/tools/hindi-typing" : "/tools/nepali-typing"} />
       </div>
     </>
   );

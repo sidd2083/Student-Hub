@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from "react";
 import { Helmet } from "react-helmet-async";
 import { Link } from "wouter";
 import { Camera, Download, Upload, ZoomIn, RotateCcw, Grid } from "lucide-react";
+import { ToolsFooterLinks } from "@/components/ToolsFooterLinks";
 
 type PhotoPreset = {
   id: string;
@@ -54,6 +55,46 @@ const FAQ_SCHEMA = {
         text: "No. All cropping, resizing, and sheet generation happens 100% locally inside your browser using HTML5 Canvas. Your photo never leaves your device.",
       },
     },
+  ],
+};
+
+const HOWTO_SCHEMA = {
+  "@context": "https://schema.org",
+  "@type": "HowTo",
+  name: "How to Make a Passport Size Photo Online",
+  description: "Create a 35×45 mm or 2×2 inch passport photo and printable 4×6 sheet in seconds.",
+  step: [
+    { "@type": "HowToStep", name: "Upload Your Portrait", text: "Select any JPG, PNG, or WebP photo from your phone or computer." },
+    { "@type": "HowToStep", name: "Pick Country & Size Preset", text: "Choose Nepal & India 35×45 mm (Lok Sewa, Passport, SSC, UPSC) or 2×2 inch (US Visa, OCI)." },
+    { "@type": "HowToStep", name: "Adjust Crop & Quantity", text: "Zoom and center your face, pick a background color, and choose 1 to 12 photos per sheet." },
+    { "@type": "HowToStep", name: "Download 300 DPI Image", text: "Download a single high-resolution photo or a ready-to-print 4×6 inch sheet." },
+  ],
+};
+
+const WEBAPP_SCHEMA = {
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  name: "Passport Size Photo Maker Online Free",
+  applicationCategory: "PhotographyApplication",
+  operatingSystem: "Web Browser",
+  url: "https://www.studenthubnp.com/tools/passport-photo-maker",
+  description: "Free 300 DPI Passport Size Photo Maker for Nepal (Lok Sewa, Passport) and India (SSC, UPSC, Passport). Crop to 35×45 mm or 2×2 inch and export 4×6 print sheets.",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  featureList: [
+    "35×45 mm (413×531 px) Nepal & India Passport / Lok Sewa / SSC / UPSC size",
+    "2×2 inch (600×600 px) US Visa & OCI size",
+    "Multi-photo 4×6 inch print sheet (4, 6, 8, or 12 copies)",
+    "100% private client-side processing in browser",
+  ],
+};
+
+const BREADCRUMB_SCHEMA = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: "Home", item: "https://www.studenthubnp.com" },
+    { "@type": "ListItem", position: 2, name: "Tools", item: "https://www.studenthubnp.com/tools" },
+    { "@type": "ListItem", position: 3, name: "Passport Photo Maker", item: "https://www.studenthubnp.com/tools/passport-photo-maker" },
   ],
 };
 
@@ -191,8 +232,18 @@ export default function PassportPhotoMaker() {
           name="keywords"
           content="passport size photo maker, passport size photo maker online free, lok sewa photo size nepal, 35x45mm photo maker, ssc upsc passport photo maker india, 4x6 passport photo sheet maker, online passport photo crop"
         />
+        <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large" />
+        <meta property="og:type" content="website" />
+        <meta property="og:title" content="Passport Size Photo Maker Online Free — Nepal &amp; India (35×45 mm)" />
+        <meta property="og:description" content="Create official 35×45 mm or 2×2 inch passport photos for Lok Sewa, Passport, SSC &amp; UPSC. Choose 1–12 copies and download 300 DPI PNG/JPG." />
+        <meta property="og:url" content="https://www.studenthubnp.com/tools/passport-photo-maker" />
+        <meta property="og:image" content="https://www.studenthubnp.com/opengraph.jpg" />
+        <meta name="twitter:card" content="summary_large_image" />
         <link rel="canonical" href="https://www.studenthubnp.com/tools/passport-photo-maker" />
         <script type="application/ld+json">{JSON.stringify(FAQ_SCHEMA)}</script>
+        <script type="application/ld+json">{JSON.stringify(HOWTO_SCHEMA)}</script>
+        <script type="application/ld+json">{JSON.stringify(WEBAPP_SCHEMA)}</script>
+        <script type="application/ld+json">{JSON.stringify(BREADCRUMB_SCHEMA)}</script>
       </Helmet>
 
       <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8">
@@ -379,6 +430,8 @@ export default function PassportPhotoMaker() {
             ))}
           </div>
         </section>
+
+        <ToolsFooterLinks currentPath="/tools/passport-photo-maker" />
       </div>
     </>
   );

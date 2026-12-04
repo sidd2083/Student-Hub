@@ -13,6 +13,7 @@ import {
   RotateCcw,
   Sparkles,
 } from "lucide-react";
+import { ToolsFooterLinks } from "@/components/ToolsFooterLinks";
 
 // ── Types & Constants ─────────────────────────────────────────────────────────
 type GradeLevel = 10 | 11 | 12;
@@ -1242,6 +1243,8 @@ export default function GpaCalculator() {
             </div>
           </div>
         </section>
+
+        <ToolsFooterLinks currentPath="/tools/gpa-calculator" />
       </div>
     </>
   );
