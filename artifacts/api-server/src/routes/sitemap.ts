@@ -79,7 +79,10 @@ const STATIC_URLS = [
   { loc: `${SITE_URL}/tools/gpa-calculator`,        priority: "1.0",  changefreq: "weekly"  },
   { loc: `${SITE_URL}/tools/attendance-calculator`, priority: "1.0",  changefreq: "weekly"  },
   { loc: `${SITE_URL}/tools/nepali-typing`,         priority: "1.0",  changefreq: "weekly"  },
-  { loc: `${SITE_URL}/tools/english-typing`,        priority: "1.0",  changefreq: "weekly"  },
+  { loc: `${SITE_URL}/tools/hindi-typing`,          priority: "1.0",  changefreq: "weekly"  },
+  { loc: `${SITE_URL}/tools/passport-photo-maker`,  priority: "1.0",  changefreq: "weekly"  },
+  { loc: `${SITE_URL}/tools/signature-generator`,   priority: "1.0",  changefreq: "weekly"  },
+  { loc: `${SITE_URL}/blog`,                        priority: "0.95", changefreq: "daily"   },
   { loc: `${SITE_URL}/creators`,                    priority: "0.85", changefreq: "weekly"  },
   { loc: `${SITE_URL}/about`,                       priority: "0.60", changefreq: "monthly" },
   { loc: `${SITE_URL}/contact`,                     priority: "0.50", changefreq: "monthly" },
@@ -172,10 +175,11 @@ async function generateAndCache(pingAfter = false): Promise<void> {
     const today = new Date().toISOString().split("T")[0];
     log.info("Sitemap: fetching Firestore collections");
 
-    const [noteDocs, pyqDocs, creatorDocs] = await Promise.all([
+    const [noteDocs, pyqDocs, creatorDocs, blogDocs] = await Promise.all([
       fetchAll("notes"),
       fetchAll("pyqs"),
       fetchAll("creators"),
+    fetchAll("blogs"),
     ]);
 
     const noteUrls: UrlEntry[] = noteDocs.filter(d => d.fields).map(d => ({

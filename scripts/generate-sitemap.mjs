@@ -70,6 +70,9 @@ const STATIC_URLS = [
   { loc: `${SITE_URL}/tools/attendance-calculator`, priority: "1.0",  changefreq: "weekly"  },
   { loc: `${SITE_URL}/tools/nepali-typing`,         priority: "1.0",  changefreq: "weekly"  },
   { loc: `${SITE_URL}/tools/hindi-typing`,          priority: "1.0",  changefreq: "weekly"  },
+  { loc: `${SITE_URL}/tools/passport-photo-maker`,  priority: "1.0",  changefreq: "weekly"  },
+  { loc: `${SITE_URL}/tools/signature-generator`,   priority: "1.0",  changefreq: "weekly"  },
+  { loc: `${SITE_URL}/blog`,                        priority: "0.95", changefreq: "daily"   },
   { loc: `${SITE_URL}/about`,                       priority: "0.60", changefreq: "monthly" },
   { loc: `${SITE_URL}/contact`,                     priority: "0.50", changefreq: "monthly" },
   { loc: `${SITE_URL}/privacy`,                     priority: "0.40", changefreq: "yearly"  },
@@ -132,6 +135,10 @@ async function generate() {
   const rawPyqs = await fetchAll("pyqs");
   console.log(`  Fetched ${rawPyqs.length} PYQs`);
 
+  console.log("  Fetching blogs from Firestore...");
+  const blogDocs = await fetchAll("blogs");
+  console.log(`  Fetched ${blogDocs.length} blogs`);
+
   const noteUrls = rawNotes.map(doc => {
     const id      = docId(doc.name);
     const f       = doc.fields ?? {};
@@ -161,7 +168,13 @@ async function generate() {
     };
   });
 
-  const allUrls = [...STATIC_URLS, ...noteUrls, ...pyqUrls];
+  const blogUrls = [];
+  for (const d of blogDocs) {
+    const f = d.fields ?? {};
+    const slug = fStr(f, "slug") || docId(d.name);
+    if (slug) blogUrls.push({ loc: `${SITE_URL}/blog/${slug}`, priority: "0.85", changefreq: "weekly" });
+  }
+  const allUrls = [...STATIC_URLS, ...noteUrls, ...pyqUrls, ...blogUrls];
 
   mkdirSync(OUT_DIR, { recursive: true });
 

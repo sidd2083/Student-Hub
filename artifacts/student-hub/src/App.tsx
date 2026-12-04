@@ -45,6 +45,10 @@ const PrivacyPolicy = lazy(() => import("@/pages/PrivacyPolicy"));
 const Terms        = lazy(() => import("@/pages/Terms"));
 const Tools               = lazy(() => import("@/pages/Tools"));
 const GpaCalculator       = lazy(() => import("@/pages/GpaCalculator"));
+const PassportPhotoMaker  = lazy(() => import("@/pages/PassportPhotoMaker"));
+const SignatureGenerator  = lazy(() => import("@/pages/SignatureGenerator"));
+const Blog                = lazy(() => import("@/pages/Blog"));
+const BlogPost            = lazy(() => import("@/pages/BlogPost"));
 const AttendanceCalculator = lazy(() => import("@/pages/AttendanceCalculator"));
 const NepaliTyping        = lazy(() => import("@/pages/NepaliTyping"));
 const HindiTyping         = lazy(() => import("@/pages/HindiTyping"));
@@ -156,6 +160,10 @@ function AppRoutes() {
         <Route path="/tools/gpa-calculator"        component={GpaCalculator} />
         <Route path="/gpa-calculator">{() => <Redirect to="/tools/gpa-calculator" replace />}</Route>
         <Route path="/tools/attendance-calculator" component={AttendanceCalculator} />
+        <Route path="/tools/passport-photo-maker"  component={PassportPhotoMaker} />
+        <Route path="/tools/signature-generator"   component={SignatureGenerator} />
+        <Route path="/blog/:slug"                  component={BlogPost} />
+        <Route path="/blog"                        component={Blog} />
         <Route path="/tools/nepali-typing"         component={NepaliTyping} />
         <Route path="/nepali-typing">{() => <Redirect to="/tools/nepali-typing" replace />}</Route>
         <Route path="/tools/hindi-typing"          component={HindiTyping} />

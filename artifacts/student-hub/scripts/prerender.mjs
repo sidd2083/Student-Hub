@@ -14,6 +14,9 @@ const PROJECT_ID  = "studenthub-6bcc5";
 const ROUTES = [
   { url: "/tools/gpa-calculator",        outDir: "tools/gpa-calculator" },
   { url: "/tools/attendance-calculator", outDir: "tools/attendance-calculator" },
+  { url: "/tools/passport-photo-maker",  outDir: "tools/passport-photo-maker" },
+  { url: "/tools/signature-generator",   outDir: "tools/signature-generator" },
+  { url: "/blog",                        outDir: "blog" },
   { url: "/tools",                        outDir: "tools" },
   { url: "/about",                        outDir: "about" },
   { url: "/contact",                      outDir: "contact" },

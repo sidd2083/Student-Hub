@@ -577,10 +577,10 @@ const STATIC_META: Record<string, StaticPageMeta> = {
     },
   },
   "/tools/attendance-calculator": {
-    title: "Bunk Calculator — Free Attendance Calculator | How Many Classes Can I Miss? India & Worldwide",
-    description: "Free bunk calculator & attendance calculator. Instantly see how many classes you can miss (bunk) while staying above 75%, 80%, 85% or any required %. Works for India (UGC/CBSE/DU/IIT/NIT/Mumbai University/Anna University/VTU), Nepal, USA (F-1 visa), UK, Australia (ESOS), Canada. No sign-up.",
+    title: "Attendance Calculator — Free Bunk & Class Skip Calculator",
+    description: "Free Attendance & Bunk Calculator for USA, UK, Canada, Australia & India. Check your attendance %, how many classes you can miss, or classes needed for 75%–85%.",
     canonical: `${SITE_URL}/tools/attendance-calculator`,
-    keywords: "bunk calculator, attendance calculator, how many classes can i bunk, how many classes can i miss, attendance percentage calculator, 75 attendance calculator, college bunk calculator, attendance calculator india, UGC 75 attendance rule, how many classes can i skip, bunk class calculator, attendance calculator for 75 percent, 75 percent attendance rule, attendance calculator online free, class attendance calculator, college attendance calculator, CBSE attendance calculator, DU attendance calculator, Delhi university attendance calculator, Mumbai university attendance calculator, Anna university attendance calculator, VTU attendance calculator, attendance shortage calculator, lecture attendance calculator, bunking calculator college, how many lectures can i miss, attendance recovery calculator, attendance shortage india, 80 percent attendance calculator, 85 percent attendance calculator, attendance percentage formula, bunk calculator nepal, attendance calculator usa, attendance calculator uk, attendance calculator australia, F1 visa attendance, SEVIS attendance",
+    keywords: "attendance calculator, bunk calculator, how many classes can i miss, 75 percent attendance calculator, class attendance calculator, college attendance percentage calculator, uni attendance calculator australia, student visa attendance calculator uk, f1 visa attendance usa",
     ogType: "website",
     structuredData: {
       "@context": "https://schema.org",
@@ -588,74 +588,12 @@ const STATIC_META: Record<string, StaticPageMeta> = {
         {
           "@type": "SoftwareApplication",
           "@id": `${SITE_URL}/tools/attendance-calculator`,
-          name: "Bunk Calculator & Attendance Calculator — How Many Classes Can I Miss? Free",
+          name: "Attendance Calculator & Bunk Calculator",
           applicationCategory: "EducationApplication",
           operatingSystem: "Web Browser",
           url: `${SITE_URL}/tools/attendance-calculator`,
-          description: "Free bunk calculator and attendance calculator. Instantly find how many classes you can miss (bunk) while staying above 75%, 80%, 85% or any required percentage. Works for India (UGC/CBSE), Nepal, USA, UK, Australia.",
+          description: "Free Attendance & Bunk Calculator for college and university students in USA, UK, Canada, Australia & India.",
           offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-          featureList: [
-            "Bunk calculator — exactly how many classes you can miss",
-            "Instant attendance percentage calculation",
-            "Recovery calculator — how many consecutive classes to attend to reach 75%",
-            "Works for 75%, 80%, 85%, 90% or any custom requirement",
-            "India UGC 75% rule, CBSE, DU, Mumbai University, IIT, NIT support",
-            "Global: USA, UK, Australia, Canada, Nepal, Pakistan",
-            "Free, no login, no sign-up",
-          ],
-        },
-        {
-          "@type": "FAQPage",
-          mainEntity: [
-            {
-              "@type": "Question",
-              name: "How many classes can I bunk or miss?",
-              acceptedAnswer: {
-                "@type": "Answer",
-                text: "Classes you can bunk = Floor(Total Classes × (1 − Required%/100)) − Classes already missed. Example: 100 total classes, 75% rule → you can miss at most 25 total. If you've already missed 10, you can only miss 15 more. Use the bunk calculator above by entering your total classes, classes attended, and required percentage — it shows the answer instantly.",
-              },
-            },
-            {
-              "@type": "Question",
-              name: "How do I calculate my attendance percentage?",
-              acceptedAnswer: {
-                "@type": "Answer",
-                text: "Attendance % = (Classes Attended ÷ Total Classes Held) × 100. Example: 65 attended out of 80 total = (65 ÷ 80) × 100 = 81.25%. Enter your numbers above and the attendance calculator shows your percentage instantly.",
-              },
-            },
-            {
-              "@type": "Question",
-              name: "What is the 75% attendance rule in Indian colleges?",
-              acceptedAnswer: {
-                "@type": "Answer",
-                text: "UGC (University Grants Commission) mandates a minimum 75% attendance for all affiliated colleges in India, including DU, Mumbai University, Anna University, VTU, Osmania, and Pune University. Medical colleges under MCI/NMC require 75–80%. IITs and NITs enforce 75% strictly with grade penalties for shortage. Falling below 75% can result in being barred from semester examinations.",
-              },
-            },
-            {
-              "@type": "Question",
-              name: "How many classes do I need to attend to recover to 75%?",
-              acceptedAnswer: {
-                "@type": "Answer",
-                text: "Classes needed = (Required% × Total − 100 × Attended) ÷ (100 − Required%). Example: 60 total classes, 40 attended (66.7%), 75% required → (75×60 − 100×40) ÷ 25 = 20 consecutive classes you must attend without missing any. The bunk calculator shows this recovery number instantly when your attendance is below the required minimum.",
-              },
-            },
-            {
-              "@type": "Question",
-              name: "What is the attendance rule for F-1 visa students in the USA?",
-              acceptedAnswer: {
-                "@type": "Answer",
-                text: "US universities do not have a federal attendance mandate, but most set their own policies between 75% and 85%. International students on F-1 visas must maintain full-time status. Excessive absences can trigger a SEVIS record termination report, which puts the student's visa status at risk. Always check your specific university's policy and use this attendance calculator to track your current percentage.",
-              },
-            },
-            {
-              "@type": "Question",
-              name: "Does this bunk calculator work for 80% or 85% attendance requirements?",
-              acceptedAnswer: {
-                "@type": "Answer",
-                text: "Yes — this attendance calculator works for any required percentage. Change the 'Required %' field to 80% (medical colleges India, Australian student visa), 85% (UK student visa, many Canadian universities), 90% (some professional programs), or any value your institution requires. The bunk calculator recalculates instantly.",
-              },
-            },
-          ],
         },
         {
           "@type": "BreadcrumbList",
@@ -667,6 +605,27 @@ const STATIC_META: Record<string, StaticPageMeta> = {
         },
       ],
     },
+  },
+  "/tools/passport-photo-maker": {
+    title: "Passport Size Photo Maker Online Free — Nepal & India (35×45 mm)",
+    description: "Free Passport Size Photo Maker for Nepal (Lok Sewa, MRP) & India (SSC, UPSC, Passport). Upload a photo, crop to 35×45 mm or 2×2 inch, pick quantity (4–12) & download.",
+    canonical: `${SITE_URL}/tools/passport-photo-maker`,
+    keywords: "passport size photo maker, passport size photo maker online free, lok sewa photo size nepal, 35x45mm photo maker, ssc upsc passport photo maker india, 4x6 passport photo sheet maker",
+    ogType: "website",
+  },
+  "/tools/signature-generator": {
+    title: "Digital Signature Generator Online Free — Draw & Download PNG",
+    description: "Free Online Digital Signature Generator. Draw or type your signature, undo or clear anytime, confirm preview, and download crisp transparent PNG or white JPG instantly.",
+    canonical: `${SITE_URL}/tools/signature-generator`,
+    keywords: "digital signature generator, online signature maker free, draw signature online, transparent png signature maker, electronic signature creator, ssc upsc signature maker",
+    ogType: "website",
+  },
+  "/blog": {
+    title: "Blog — Study Guides, Exam Tips & Student Resources | Student Hub",
+    description: "Read practical study guides, NEB & SEE exam tips, Lok Sewa typing strategies, attendance rules, and student productivity articles on Student Hub.",
+    canonical: `${SITE_URL}/blog`,
+    keywords: "student hub blog, neb study guides, see exam tips, lok sewa typing guide, college attendance guide",
+    ogType: "website",
   },
   "/about": {
     title: "About Student Hub Nepal — Free Study Platform for Grade 9–12",
@@ -720,6 +679,45 @@ const STATIC_META: Record<string, StaticPageMeta> = {
     ogType: "website",
   },
 };
+
+// ── Dynamic /blog/:slug SSR meta ─────────────────────────────────────────────
+router.get("/blog/:slug", async (req: Request, res: Response, next: NextFunction) => {
+  const tpl = getTemplate();
+  if (!tpl) return next();
+  const slug = String(req.params.slug ?? "").trim();
+  if (!slug) return next();
+  try {
+    const url =
+      `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents/blogs` +
+      `?pageSize=100` +
+      (API_KEY ? `&key=${API_KEY}` : "");
+    const r: globalThis.Response = await globalThis.fetch(url, { signal: AbortSignal.timeout(5_000) });
+    if (r.ok) {
+      const data = await r.json() as { documents?: Array<{ name: string; fields?: FirestoreFields }> };
+      const match = (data.documents ?? []).find(d => fStr(d.fields ?? {}, "slug") === slug);
+      if (match?.fields) {
+        const f = match.fields;
+        const title = fStr(f, "title") || "Student Hub Blog";
+        const excerpt = fStr(f, "excerpt") || fStr(f, "content").replace(/<[^>]+>/g, " ").slice(0, 155);
+        const category = fStr(f, "category") || "Study Guides";
+        const content = fStr(f, "content");
+        const canonical = `${SITE_URL}/blog/${slug}`;
+        const html = injectMeta(tpl, {
+          title: `${title} | Student Hub Blog`,
+          description: excerpt,
+          canonical,
+          keywords: `${category.toLowerCase()}, ${title.toLowerCase()}, student hub blog`,
+          ogType: "article",
+          bodyHtml: `<main style="max-width:780px;margin:0 auto;padding:24px 16px;font-family:system-ui,sans-serif"><span>${esc(category)}</span><h1>${esc(title)}</h1><p>${esc(excerpt)}</p><div>${content.slice(0, 2000)}</div></main>`,
+        });
+        res.setHeader("Content-Type", "text/html; charset=utf-8");
+        res.setHeader("Cache-Control", "public, max-age=3600, stale-while-revalidate=86400");
+        return res.send(html);
+      }
+    }
+  } catch {}
+  return next();
+});
 
 // Register SSR handler for every static page
 function buildTypingBodyHtml(mode: "nepali" | "hindi" | "english"): string {

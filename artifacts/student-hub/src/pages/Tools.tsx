@@ -63,7 +63,7 @@ const tools = [
     color: "bg-green-50 text-green-600",
     badge: "Global",
     badgeColor: "bg-green-100 text-green-700",
-    title: "Attendance Calculator",
+    title: "Attendance & Bunk Calculator",
     desc: "Find out how many classes you can miss, or how many you need to reach your required attendance percentage.",
     cta: "Check Attendance",
   },
@@ -87,14 +87,34 @@ const tools = [
     desc: "Free English typing speed test for government job exams, Lok Sewa Aayog, banking recruitment and civil service positions. WPM + accuracy tracked.",
     cta: "Practice Hindi Typing",
   },
+  {
+    href: "/tools/passport-photo-maker",
+    icon: Globe,
+    color: "bg-indigo-50 text-indigo-600",
+    badge: "300 DPI",
+    badgeColor: "bg-indigo-100 text-indigo-700",
+    title: "Passport Size Photo Maker",
+    desc: "Create official 35×45 mm or 2×2 inch passport photos for Lok Sewa, Passport, SSC & UPSC. Pick quantity (4–12) and download.",
+    cta: "Make Passport Photo",
+  },
+  {
+    href: "/tools/signature-generator",
+    icon: Globe,
+    color: "bg-rose-50 text-rose-600",
+    badge: "PNG/JPG",
+    badgeColor: "bg-rose-100 text-rose-700",
+    title: "Digital Signature Generator",
+    desc: "Draw or type your signature, undo or clear anytime, confirm preview, and download as transparent PNG or white JPG.",
+    cta: "Create Signature",
+  },
 ];
 
 export default function Tools() {
   return (
     <>
       <Helmet>
-        <title>Free Student Tools — NEB GPA Calculator, Nepali Typing Practice, English Typing Test | Student Hub Nepal</title>
-        <meta name="description" content="Free student tools for Nepal: NEB GPA Calculator for Class 12 (2082/2083), Attendance Calculator, Nepali typing practice for Lok Sewa exam (लोकसेवा टाइपिंग), English typing test for government jobs, and Hindi typing practice. All instant, free, no sign-up." />
+        <title>Free Online Student Tools — GPA, Attendance, Typing, Passport Photo &amp; Signature</title>
+        <meta name="description" content="Free online tools: Attendance &amp; Bunk Calculator, GPA Calculator Nepal, Nepali &amp; Hindi Typing Practice, Passport Size Photo Maker, and Digital Signature Generator." />
         <meta name="keywords" content="NEB GPA calculator Nepal, attendance calculator, nepali typing practice, lok sewa typing test, english typing test nepal, english typing for government job, hindi typing practice, नेपाली टाइपिंग, class 12 GPA calculator Nepal, how many classes can I miss, student tools Nepal, free calculator for students, devanagari typing, government job typing test nepal, sarkari jagir typing" />
         <meta property="og:title" content="Free Student Tools — GPA Calculator, Nepali Typing, English Typing Test | Student Hub" />
         <meta property="og:description" content="Free NEB GPA Calculator, Attendance Calculator, Nepali typing for Lok Sewa, and English typing test for government jobs. Instant, no sign-up." />

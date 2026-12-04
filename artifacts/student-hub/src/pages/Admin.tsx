@@ -4,6 +4,7 @@ import { Link, useLocation } from "wouter";
 import { useAuth } from "@/context/AuthContext";
 import { noteUrl, pyqUrl, SITE_URL, toSlug } from "@/lib/slugs";
 import { triggerSitemapUpdate } from "@/lib/sitemapUpdate";
+import { ManageBlogs } from "@/components/admin/ManageBlogs";
 import {
   collection, getDocs, doc, query, where, orderBy,
   setDoc, getDoc, addDoc, deleteDoc, updateDoc, getCountFromServer,
@@ -20,7 +21,7 @@ import {
   MessageSquarePlus, Send, ChevronDown, ChevronUp,
 } from "lucide-react";
 
-type Section = "dashboard" | "notes" | "pyqs" | "announcements" | "users" | "reports" | "seo" | "sitemap" | "rooms" | "creators" | "feedback";
+type Section = "dashboard" | "notes" | "pyqs" | "blogs" | "announcements" | "users" | "reports" | "seo" | "sitemap" | "rooms" | "creators" | "feedback";
 
 // ─── Types ──────────────────────────────────────────────────────────────────
 
@@ -2975,6 +2976,7 @@ export default function Admin() {
     { key: "rooms",         icon: School,          label: "Study Rooms"      },
     { key: "notes",         icon: BookOpen,        label: "Manage Notes"     },
     { key: "pyqs",          icon: FileText,        label: "Manage PYQs"      },
+    { key: "blogs",         icon: BookOpen,        label: "Manage Blogs"     },
     { key: "creators",      icon: Star,            label: "Partner Creators" },
     { key: "announcements", icon: Megaphone,       label: "Announcements"    },
     { key: "users",         icon: Users,           label: "Manage Users"     },
@@ -3024,6 +3026,7 @@ export default function Admin() {
         {section === "rooms"         && <ManageRooms />}
         {section === "notes"         && <ManageNotes />}
         {section === "pyqs"          && <ManagePyqs />}
+        {section === "blogs"         && <ManageBlogs />}
         {section === "creators"      && <ManageCreators />}
         {section === "announcements" && <ManageAnnouncements />}
         {section === "users"         && <ManageUsers />}
