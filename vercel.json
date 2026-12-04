@@ -117,6 +117,17 @@
   ],
   "redirects": [
     {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "studenthubnp.com"
+        }
+      ],
+      "destination": "https://www.studenthubnp.com/:path*",
+      "permanent": true
+    },
+    {
       "source": "/gpa-calculator",
       "destination": "/tools/gpa-calculator",
       "permanent": true
@@ -146,5 +157,6 @@
       "destination": "/tools/nepali-typing",
       "permanent": true
     }
-  ]
+  ],
+  "trailingSlash": false
 }
