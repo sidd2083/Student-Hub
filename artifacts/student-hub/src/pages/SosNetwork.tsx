@@ -11,7 +11,7 @@ import {
 import { useAuth } from "@/context/AuthContext";
 import { useSos } from "@/context/SosContext";
 import { getSocket } from "@/lib/socket";
-import { Clock } from "lucide-react";
+import { Clock, Wifi } from "lucide-react";
 
 function TikTokIcon({ className }: { className?: string }) {
   return (
