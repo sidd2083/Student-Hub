@@ -1,14 +1,15 @@
 import { useState, useEffect, useCallback } from "react";
 import { createPortal } from "react-dom";
 import { Helmet } from "react-helmet-async";
-import { SoftGate } from "@/components/SoftGate";
+import { Link } from "wouter";
 import { useTimer } from "@/context/TimerContext";
 import { useAuth } from "@/context/AuthContext";
+import { ToolsFooterLinks } from "@/components/ToolsFooterLinks";
 import { collection, query, where, getDocs, limit } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import {
   Play, Pause, RotateCcw, Timer, CheckSquare,
-  SkipForward, Settings, X, Maximize2, Minimize2,
+  SkipForward, Settings, X, Maximize2, Minimize2, BarChart3,
 } from "lucide-react";
 import type { Phase } from "@/context/TimerContext";
 import { focusTracker } from "@/components/StudyGuardian";
@@ -468,16 +469,161 @@ function PomodoroContent() {
   );
 }
 
+const POMO_FAQ_SCHEMA = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: [
+    {
+      "@type": "Question",
+      name: "How does the 25/5 Pomodoro study timer work for JEE, NEET, UPSC, NEB & SEE?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: "Study with full focus for 25 minutes, then take a 5-minute break. After 4 focus sessions, take a longer 15-minute break. For heavy numericals or mock tests, customize the timer to 50/10 or 90/15 minutes in Settings.",
+      },
+    },
+    {
+      "@type": "Question",
+      name: "Do I need to register to use the Pomodoro timer?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: "No. Anyone can use the Pomodoro timer free without signing up. Registering for a free account unlocks your personal Study Report Card, daily study streaks, and task tracking.",
+      },
+    },
+    {
+      "@type": "Question",
+      name: "What is the best Pomodoro duration for students in India and Nepal?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: "For SEE, Class 10–12 NEB, and CBSE revision, 25/5 works best. For JEE, NEET, UPSC, and Lok Sewa deep study blocks, 50 minutes of focus with a 10-minute break helps maintain concentration without burnout.",
+      },
+    },
+  ],
+};
+
+const POMO_HOWTO_SCHEMA = {
+  "@context": "https://schema.org",
+  "@type": "HowTo",
+  name: "How to Study Effectively with the Online Pomodoro Timer",
+  description: "Use structured focus sprints and breaks to study longer without burnout.",
+  step: [
+    { "@type": "HowToStep", name: "Set Focus Duration", text: "Keep 25 minutes for classic Pomodoro or adjust to 50 minutes in Settings for deep work." },
+    { "@type": "HowToStep", name: "Start the Timer", text: "Click Start and focus on a single chapter, past paper, or problem set." },
+    { "@type": "HowToStep", name: "Take Your Break", text: "Rest for 5–10 minutes when the session finishes before starting the next sprint." },
+  ],
+};
+
+const POMO_WEBAPP_SCHEMA = {
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  name: "Pomodoro Timer Online Free — Study Timer for Students",
+  applicationCategory: "EducationApplication",
+  operatingSystem: "Web Browser",
+  url: "https://www.studenthubnp.com/pomodoro",
+  description: "Free online Pomodoro study timer for students in India and Nepal preparing for JEE, NEET, UPSC, NEB, SEE, and Lok Sewa exams. Customizable focus & break intervals with fullscreen mode.",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+
+const POMO_BREADCRUMB_SCHEMA = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: "Home", item: "https://www.studenthubnp.com" },
+    { "@type": "ListItem", position: 2, name: "Pomodoro Timer", item: "https://www.studenthubnp.com/pomodoro" },
+  ],
+};
+
 export default function Pomodoro() {
+  const { user } = useAuth();
+
   return (
     <>
       <Helmet>
-        <title>Pomodoro Timer — Student Hub</title>
-        <meta name="description" content="Focus timer with automatic breaks. Study time saved live to the leaderboard." />
+        <title>Pomodoro Timer Online Free — Study Timer for JEE, NEET, UPSC &amp; NEB</title>
+        <meta
+          name="description"
+          content="Free online Pomodoro study timer for students in Nepal and India. Custom 25/5 or 50/10 focus sprints, fullscreen mode &amp; breaks for JEE, NEET, UPSC, NEB &amp; SEE."
+        />
+        <meta
+          name="keywords"
+          content="pomodoro timer online, study timer online free, pomodoro timer nepal, pomodoro timer india, study timer for jee neet upsc, neb see study timer, 25 minute focus timer, 50 10 study timer"
+        />
+        <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large" />
+        <link rel="canonical" href="https://www.studenthubnp.com/pomodoro" />
+        <meta property="og:title" content="Pomodoro Timer Online Free — Study Timer for Students" />
+        <meta property="og:description" content="Free online Pomodoro timer with customizable focus &amp; break sprints and fullscreen mode for students in Nepal &amp; India." />
+        <meta property="og:url" content="https://www.studenthubnp.com/pomodoro" />
+        <script type="application/ld+json">{JSON.stringify(POMO_FAQ_SCHEMA)}</script>
+        <script type="application/ld+json">{JSON.stringify(POMO_HOWTO_SCHEMA)}</script>
+        <script type="application/ld+json">{JSON.stringify(POMO_WEBAPP_SCHEMA)}</script>
+        <script type="application/ld+json">{JSON.stringify(POMO_BREADCRUMB_SCHEMA)}</script>
       </Helmet>
-      <SoftGate feature="the Pomodoro timer">
-        <PomodoroContent />
-      </SoftGate>
+
+      <PomodoroContent />
+
+      {/* Shown ONLY to non-registered visitors & search crawlers */}
+      {!user && (
+        <div className="max-w-2xl mx-auto px-4 sm:px-6 pb-10 space-y-8">
+          <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex items-start gap-3">
+              <div className="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0">
+                <BarChart3 className="w-5 h-5" />
+              </div>
+              <div>
+                <h2 className="text-sm font-bold text-gray-900">Register to See Your Report Card &amp; Study Streak</h2>
+                <p className="text-xs text-gray-600 mt-0.5">
+                  You can use this Pomodoro timer without an account. Create a free account anytime to track daily study hours and view your Report Card.
+                </p>
+              </div>
+            </div>
+            <Link
+              href="/login"
+              className="shrink-0 inline-flex items-center justify-center px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold hover:bg-blue-700"
+            >
+              Register Free
+            </Link>
+          </div>
+
+          <section className="space-y-6 text-gray-700">
+            <div className="bg-gray-50 border border-gray-200 rounded-2xl p-5">
+              <h2 className="text-base font-bold text-gray-900 mb-2">
+                Free Online Pomodoro Study Timer for Nepal &amp; India Students
+              </h2>
+              <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
+                Whether you are preparing for <strong>NEB Class 11/12, SEE, Lok Sewa</strong> in Nepal or <strong>JEE, NEET, UPSC, SSC, and CBSE</strong> in India, structured 25-minute or 50-minute focus sprints eliminate procrastination and prevent burnout during long study days.
+              </p>
+            </div>
+
+            <div className="overflow-x-auto border border-gray-200 rounded-2xl">
+              <table className="w-full text-left text-xs sm:text-sm">
+                <thead className="bg-gray-50 text-gray-700 font-bold border-b border-gray-200">
+                  <tr>
+                    <th className="px-4 py-2.5">Study Mode</th>
+                    <th className="px-4 py-2.5">Focus / Break</th>
+                    <th className="px-4 py-2.5">Best For</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-100 bg-white">
+                  <tr><td className="px-4 py-2 font-semibold">Classic Pomodoro</td><td className="px-4 py-2">25m / 5m</td><td className="px-4 py-2">Daily revision, flashcards, SEE &amp; CBSE homework</td></tr>
+                  <tr><td className="px-4 py-2 font-semibold">Deep Work</td><td className="px-4 py-2">50m / 10m</td><td className="px-4 py-2">JEE/NEET numericals, UPSC answer writing, NEB chapters</td></tr>
+                  <tr><td className="px-4 py-2 font-semibold">Exam Sprint</td><td className="px-4 py-2">90m / 15m</td><td className="px-4 py-2">Mock tests &amp; full past year question papers</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div className="space-y-3">
+              <h2 className="text-base font-bold text-gray-900">Frequently Asked Questions</h2>
+              {POMO_FAQ_SCHEMA.mainEntity.map(q => (
+                <div key={q.name} className="bg-white border border-gray-200 rounded-xl p-4">
+                  <h3 className="text-sm font-bold text-gray-900 mb-1">{q.name}</h3>
+                  <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">{q.acceptedAnswer.text}</p>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          <ToolsFooterLinks currentPath="/pomodoro" />
+        </div>
+      )}
     </>
   );
 }

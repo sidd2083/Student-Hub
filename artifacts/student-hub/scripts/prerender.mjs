@@ -17,6 +17,7 @@ const ROUTES = [
   { url: "/tools/passport-photo-maker",  outDir: "tools/passport-photo-maker" },
   { url: "/tools/signature-generator",   outDir: "tools/signature-generator" },
   { url: "/blog",                        outDir: "blog" },
+  { url: "/pomodoro",                    outDir: "pomodoro" },
   { url: "/tools",                        outDir: "tools" },
   { url: "/about",                        outDir: "about" },
   { url: "/contact",                      outDir: "contact" },

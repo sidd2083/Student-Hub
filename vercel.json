@@ -47,6 +47,10 @@
   },
   "rewrites": [
     {
+      "source": "/pomodoro",
+      "destination": "/api/index"
+    },
+    {
       "source": "/blog",
       "destination": "/api/index"
     },

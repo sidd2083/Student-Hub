@@ -7,6 +7,7 @@ const LINKS = [
   { href: "/tools/hindi-typing", label: "Hindi Typing Practice (SSC / UPPSC)" },
   { href: "/tools/passport-photo-maker", label: "Passport Size Photo Maker" },
   { href: "/tools/signature-generator", label: "Digital Signature Generator" },
+  { href: "/pomodoro", label: "Pomodoro Study Timer" },
   { href: "/blog", label: "Study Guides & Blog" },
 ];
 

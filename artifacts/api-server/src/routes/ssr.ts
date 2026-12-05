@@ -620,6 +620,13 @@ const STATIC_META: Record<string, StaticPageMeta> = {
     keywords: "digital signature generator, online signature maker free, draw signature online, transparent png signature maker, electronic signature creator, ssc upsc signature maker",
     ogType: "website",
   },
+  "/pomodoro": {
+    title: "Pomodoro Timer Online Free — Study Timer for JEE, NEET, UPSC & NEB",
+    description: "Free online Pomodoro study timer for students in Nepal and India. Custom 25/5 or 50/10 focus sprints, fullscreen mode & breaks for JEE, NEET, UPSC, NEB & SEE.",
+    canonical: `${SITE_URL}/pomodoro`,
+    keywords: "pomodoro timer online, study timer online free, pomodoro timer nepal, pomodoro timer india, study timer for jee neet upsc, neb see study timer",
+    ogType: "website",
+  },
   "/blog": {
     title: "Blog — Study Guides, Exam Tips & Student Resources | Student Hub",
     description: "Read practical study guides, NEB & SEE exam tips, Lok Sewa typing strategies, attendance rules, and student productivity articles on Student Hub.",
